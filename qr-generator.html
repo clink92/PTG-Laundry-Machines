@@ -890,7 +890,7 @@
         <p style="margin: 0 0 10px 0;"><strong>Status Page URL:</strong></p>
         <a href="/status.html" target="_blank" id="statusPageUrl" class="status-link"></a>
         <p style="margin: 12px 0 8px 0;"><strong>Print‑Ready Poster:</strong></p>
-        <a href="/status-poster.html" target="_blank" id="statusPosterUrl" class="status-link"></a>
+        <a href="/status-poster-v2.html" target="_blank" id="statusPosterUrl" class="status-link"></a>
         <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
           <button class="print-btn compact-btn" id="printStatusQRBtn" type="button">🖨️ Print Poster</button>
           <button class="secondary-btn compact-btn" id="openStatusPosterBtn" type="button">🔗 Open Poster</button>
@@ -1522,7 +1522,7 @@
     // Generate Status Page QR Code
     function generateStatusPageQR() {
       const statusUrl = `${BASE_URL}/status.html`;
-      const posterUrl = `${BASE_URL}/status-poster-v2.html?v=20260127`;
+      const posterUrl = `${BASE_URL}/status-poster-v2.html`;
       const container = document.getElementById('statusPageQR');
       const urlDisplay = document.getElementById('statusPageUrl');
       const posterDisplay = document.getElementById('statusPosterUrl');
@@ -1532,7 +1532,7 @@
       urlDisplay.href = '/status.html';
       if (posterDisplay) {
         posterDisplay.textContent = posterUrl;
-        posterDisplay.href = '/status-poster-v2.html?v=20260127';
+        posterDisplay.href = '/status-poster-v2.html';
       }
 
       if (typeof QRCode === "undefined") {
@@ -1555,7 +1555,7 @@
 
     // Print Status Page QR
     function printStatusQR() {
-      window.open(`${BASE_URL}/status-poster-v2.html?v=20260127`, '_blank');
+      window.open(`${BASE_URL}/status-poster-v2.html?print=true`, '_blank');
     }
 
     // Initialize
@@ -1571,7 +1571,7 @@
       document.getElementById('clearPreviewBtn').addEventListener('click', clearGeneratedQRs);
       document.getElementById('printStatusQRBtn').addEventListener('click', printStatusQR);
       document.getElementById('openStatusPosterBtn').addEventListener('click', () => {
-        window.open(`${BASE_URL}/status-poster-v2.html?v=20260127`, '_blank');
+        window.open(`${BASE_URL}/status-poster-v2.html`, '_blank');
       });
       document.getElementById('changelogBuilding').addEventListener('change', renderChangelog);
       document.getElementById('changelogStatus').addEventListener('change', renderChangelog);
