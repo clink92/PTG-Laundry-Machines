@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTG Laundry Machine QR Codes - Print Sheet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    function loadQRCodeFallback() {
+      var script = document.createElement('script');
+      script.src = '/assets/qrcodejs.min.js';
+      document.head.appendChild(script);
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" onerror="loadQRCodeFallback()"></script>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+    :root {
+      --blue: #1f6a4a;
+      --blue-strong: #144d35;
+      --blue-soft: #dff3e7;
+      --green: #1f8a54;
+      --red: #b42318;
+      --orange: #c77a2f;
+      --gray-100: #f6fbf8;
+      --gray-200: #e2ede6;
+      --gray-300: #cddbd3;
+      --gray-500: #5f6f66;
+      --gray-600: #4a5e54;
+      --gray-700: #32463b;
+      --ink: #0f1f17;
+      --surface: #ffffff;
+      --surface-2: #eef6f1;
+      --border: #d5e4dc;
+      --shadow-soft: 0 10px 30px rgba(16, 48, 29, 0.1);
+      --shadow: 0 22px 55px rgba(16, 48, 29, 0.16);
+      --radius: 16px;
+      --font-body: "DM Sans", "Segoe UI", sans-serif;
+      --font-display: "Space Grotesk", "DM Sans", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background:
+        radial-gradient(700px circle at 8% 0%, rgba(31, 106, 74, 0.18), transparent 60%),
+        radial-gradient(520px circle at 92% 10%, rgba(201, 166, 82, 0.18), transparent 55%),
+        radial-gradient(520px circle at 50% 85%, rgba(31, 138, 84, 0.16), transparent 60%),
+        linear-gradient(180deg, #f6fbf8 0%, #f4f8f6 55%, #f8faf9 100%);
+      padding: 20px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .no-print {
+      max-width: 600px;
+      margin: 0 auto 30px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow);
+    }
+
+    .no-print h1 {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+    }
+
+    .no-print p {
+      color: var(--gray-600);
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+
+    .no-print label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .no-print input {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 12px;
+      margin-bottom: 15px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .no-print select {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .no-print input:focus,
+    .no-print select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(31, 106, 74, 0.18);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-group {
+      flex: 1;
+    }
+
+    .form-group label {
+      margin-bottom: 5px;
+    }
+
+    .machine-entries {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .machine-entry {
+      background: var(--surface-2);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .machine-entry h3 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--gray-700);
+    }
+
+    .machine-entry .form-row {
+      margin-bottom: 0;
+    }
+
+    .no-print button {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-strong) 100%);
+      color: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(31, 106, 74, 0.25);
+      transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+    }
+
+    .no-print button:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, #1f8a54 0%, #156a40 100%) !important;
+      box-shadow: 0 10px 18px rgba(31, 138, 84, 0.25);
+    }
+
+    .existing-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .existing-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .existing-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .existing-item {
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+    }
+
+    .existing-meta {
+      font-size: 0.9rem;
+    }
+
+    .existing-meta strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .existing-empty {
+      color: var(--gray-500);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .qr-card {
+      background: #fff;
+      border: 2px solid #000;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+
+    .qr-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      color: var(--gray-700);
+    }
+
+    .qr-card .machine-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .qr-card .qr-image {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-card .qr-image img,
+    .qr-card .qr-image canvas {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .qr-card .machine-code {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .qr-card canvas {
+      display: block;
+      margin: 0 auto 12px;
+    }
+
+    .qr-card .instructions {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+      line-height: 1.4;
+      border-top: 1px solid #ddd;
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    .qr-card .instructions strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .machine-entries {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row {
+        flex-direction: column;
+      }
+
+      .button-row button {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .qr-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 10px;
+      }
+
+      .qr-card {
+        border: 2px solid #000;
+        padding: 15px;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <h1>🖨️ PTG Laundry Machine QR Code Generator</h1>
+    <p>Generate up to 4 printable QR codes at a time. Print, cut, and tape to each machine.</p>
+    
+    <label for="baseUrl">Base URL (your deployed site):</label>
+    <input type="text" id="baseUrl" value="" placeholder="https://your-site.vercel.app" />
+
+    <div class="existing-section">
+      <div class="existing-header">
+        <div>
+          <strong>Existing Machines</strong>
+          <div style="font-size: 0.85rem; color: #666;">Pulled from the QR Generator log.</div>
+        </div>
+        <button type="button" id="fillSheetBtn">Fill Sheet</button>
+      </div>
+      <div class="existing-list" id="existingList">
+        <div class="existing-empty">Loading existing machines...</div>
+      </div>
+    </div>
+    
+    <div class="machine-entries">
+      <div class="machine-entry" data-index="0">
+        <h3>Machine 1</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Number:</label>
+            <select class="machineNumber">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+      
+      <div class="machine-entry" data-index="1">
+        <h3>Machine 2</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Number:</label>
+            <select class="machineNumber">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+      
+      <div class="machine-entry" data-index="2">
+        <h3>Machine 3</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Number:</label>
+            <select class="machineNumber">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+      
+      <div class="machine-entry" data-index="3">
+        <h3>Machine 4</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Number:</label>
+            <select class="machineNumber">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="button-row">
+      <button id="generateQRsBtn" type="button">Generate QR Codes</button>
+      <button class="print-btn" id="printBtn" type="button">🖨️ Print</button>
+    </div>
+  </div>
+
+  <div class="qr-grid" id="qrGrid"></div>
+
+  <script>
+    const MACHINE_CODE_LENGTH = 6;
+    const QR_LOG_API = '/api/qr-log';
+    let qrLog = [];
+    let qrLogById = {};
+
+    function sanitizeMachineCode(value) {
+      return value.replace(/\D/g, "").slice(0, MACHINE_CODE_LENGTH);
+    }
+
+    function buildReportUrl(baseUrl, building, machine, machineCode) {
+      const url = new URL(baseUrl);
+      url.searchParams.set("building", building);
+      url.searchParams.set("machine", machine);
+      if (machineCode) {
+        url.searchParams.set("machineCode", machineCode);
+      }
+      return url.toString();
+    }
+
+    document.querySelectorAll(".machineCode").forEach(el => {
+      el.addEventListener("input", () => {
+        const sanitized = sanitizeMachineCode(el.value);
+        if (el.value !== sanitized) {
+          el.value = sanitized;
+        }
+      });
+    });
+
+    function parseMachine(machine) {
+      const match = machine.match(/^(Washer|Dryer)\s+(\d+)$/i);
+      if (!match) return null;
+      return {
+        type: match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase(),
+        number: match[2]
+      };
+    }
+
+    function fillEntryFromLog(entry) {
+      const parsed = parseMachine(entry.machine || '');
+      if (!parsed) {
+        alert(`Cannot parse machine "${entry.machine}".`);
+        return false;
+      }
+
+      const entries = Array.from(document.querySelectorAll(".machine-entry"));
+      const target = entries.find(e => !e.querySelector(".building").value);
+      if (!target) {
+        alert('All 4 slots are filled. Clear one to add more.');
+        return false;
+      }
+
+      target.querySelector(".building").value = entry.building || "";
+      target.querySelector(".machineType").value = parsed.type;
+      target.querySelector(".machineNumber").value = parsed.number;
+      const codeInput = target.querySelector(".machineCode");
+      if (codeInput) {
+        codeInput.value = entry.machineCode ? sanitizeMachineCode(entry.machineCode) : "";
+      }
+
+      return true;
+    }
+
+    function fillEntryById(id) {
+      const entry = qrLogById[id];
+      if (!entry) return;
+      fillEntryFromLog(entry);
+    }
+
+    function fillSheetFromLog() {
+      if (qrLog.length === 0) return;
+      const sorted = [...qrLog].sort((a, b) => {
+        const buildingCompare = (a.building || '').localeCompare(b.building || '');
+        if (buildingCompare !== 0) return buildingCompare;
+        return (a.machine || '').localeCompare(b.machine || '');
+      });
+      sorted.slice(0, 4).forEach(entry => fillEntryFromLog(entry));
+    }
+
+    function renderExistingMachines() {
+      const list = document.getElementById('existingList');
+      if (!qrLog.length) {
+        list.innerHTML = '<div class="existing-empty">No machines found yet. Generate QR codes first.</div>';
+        return;
+      }
+
+      const sorted = [...qrLog].sort((a, b) => {
+        const buildingCompare = (a.building || '').localeCompare(b.building || '');
+        if (buildingCompare !== 0) return buildingCompare;
+        return (a.machine || '').localeCompare(b.machine || '');
+      });
+
+      list.innerHTML = sorted.map(entry => `
+        <div class="existing-item">
+          <div class="existing-meta">
+            <strong>Building ${entry.building} · ${entry.machine}</strong>
+            <div>Machine Code: ${entry.machineCode ? entry.machineCode : 'Missing'}</div>
+          </div>
+          <button type="button" class="add-to-sheet-btn" data-entry-id="${entry.id}">Add to Sheet</button>
+        </div>
+      `).join('');
+    }
+
+    async function loadExistingMachines() {
+      try {
+        const response = await fetch(QR_LOG_API);
+        const data = await response.json();
+        qrLog = (data.qrCodes || []).map((entry, index) => {
+          if (!entry.id) {
+            entry.id = `log-${index}-${Date.now()}`;
+          }
+          return entry;
+        });
+        qrLogById = qrLog.reduce((acc, entry) => {
+          acc[entry.id] = entry;
+          return acc;
+        }, {});
+        renderExistingMachines();
+      } catch (err) {
+        console.error('Failed to load QR log:', err);
+        const list = document.getElementById('existingList');
+        if (list) {
+          list.innerHTML = '<div class="existing-empty">Could not load existing machines.</div>';
+        }
+      }
+    }
+
+    function initPage() {
+      const baseUrlInput = document.getElementById('baseUrl');
+      if (baseUrlInput && !baseUrlInput.value.trim()) {
+        const origin = window.location.origin;
+        if (origin && origin !== 'null') {
+          baseUrlInput.value = origin;
+        }
+      }
+      loadExistingMachines();
+      
+      // Set up event listeners
+      document.getElementById('generateQRsBtn').addEventListener('click', generateQRs);
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+      document.getElementById('fillSheetBtn').addEventListener('click', fillSheetFromLog);
+      
+      // Event delegation for dynamically generated "Add to Sheet" buttons
+      document.getElementById('existingList').addEventListener('click', (e) => {
+        if (e.target.matches('.add-to-sheet-btn')) {
+          const entryId = e.target.getAttribute('data-entry-id');
+          if (entryId) fillEntryById(entryId);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+
+    function generateQRs() {
+      const baseUrl = document.getElementById("baseUrl").value.trim().replace(/\/$/, "");
+      const grid = document.getElementById("qrGrid");
+      grid.innerHTML = "";
+
+      if (typeof QRCode === "undefined") {
+        if (typeof loadQRCodeFallback === "function") {
+          loadQRCodeFallback();
+        }
+        grid.innerHTML = '<p style="text-align:center;color:#c62828;padding:40px;">QR library failed to load. Please refresh and try again.</p>';
+        return;
+      }
+
+      const entries = document.querySelectorAll(".machine-entry");
+      let invalidCodes = [];
+      let missingCodes = [];
+      
+      entries.forEach((entry, index) => {
+        const building = entry.querySelector(".building").value;
+        if (!building) return; // Skip if no building selected
+        
+        const machineType = entry.querySelector(".machineType").value;
+        const machineNumber = entry.querySelector(".machineNumber").value;
+        const machine = `${machineType} ${machineNumber}`;
+        const machineCodeInput = entry.querySelector(".machineCode");
+        const rawMachineCode = machineCodeInput ? machineCodeInput.value.trim() : "";
+        const machineCode = machineCodeInput ? sanitizeMachineCode(rawMachineCode) : "";
+
+        if (machineCodeInput && rawMachineCode !== machineCode) {
+          machineCodeInput.value = machineCode;
+        }
+
+        if (machineCode) {
+          if (machineCode.length !== MACHINE_CODE_LENGTH) {
+            invalidCodes.push(`Building ${building} - ${machine} (Machine Code must be ${MACHINE_CODE_LENGTH} digits)`);
+            if (machineCodeInput) {
+              machineCodeInput.style.background = "#ffcccc";
+            }
+            return;
+          }
+        } else {
+          if (machineCodeInput) {
+            machineCodeInput.style.background = "";
+          }
+          missingCodes.push(`Building ${building} - ${machine}`);
+        }
+
+        const url = buildReportUrl(baseUrl, building, machine, machineCode);
+
+        const card = document.createElement("div");
+        card.className = "qr-card";
+
+        const machineCodeMarkup = machineCode ? `<div class="machine-code">Machine Code ${machineCode}</div>` : "";
+        card.innerHTML = `
+          <h2>Building ${building}</h2>
+          <div class="machine-name">${machine}</div>
+          ${machineCodeMarkup}
+          <div class="qr-image" id="qr-${index}"></div>
+          <div class="instructions">
+            <strong>Having an issue?</strong>
+            Scan to report a problem or check machine status.
+          </div>
+        `;
+
+        grid.appendChild(card);
+
+        // Generate QR code
+        new QRCode(document.getElementById(`qr-${index}`), {
+          text: url,
+          width: 180,
+          height: 180,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      });
+
+      if (invalidCodes.length > 0) {
+        alert(`⚠️ Invalid Machine Code (must be ${MACHINE_CODE_LENGTH} digits):\n\n${invalidCodes.join('\n')}`);
+      }
+
+      if (missingCodes.length > 0) {
+        alert(`ℹ️ QR codes generated without Machine Code:\n\n${missingCodes.join('\n')}`);
+      }
+    }
+  </script>
+</body>
+</html>

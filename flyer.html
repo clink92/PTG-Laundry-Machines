@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTG Laundry - About</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1f6a4a" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    @page {
+      size: letter;
+      margin: 0.5in;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 12px;
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .header-card {
+      text-align: center;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-strong) 100%);
+      color: #fff;
+    }
+
+    .header-card h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-card p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    .print-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .print-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, var(--green) 0%, #156a40 100%);
+      box-shadow: 0 10px 18px rgba(31, 138, 84, 0.25);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      color: var(--blue);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title .emoji {
+      font-size: 1.3rem;
+    }
+
+    .card p {
+      font-size: 1rem;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .header-card p {
+      color: #f2fff8;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .highlight-card {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.18) 0%, rgba(217, 119, 6, 0.08) 100%);
+      border: 2px solid rgba(217, 119, 6, 0.35);
+    }
+
+    .highlight-card .section-title {
+      color: #b45309;
+    }
+
+    /* How it works - Steps */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      background: var(--blue);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .step-content h3 {
+      font-size: 1rem;
+      color: #111;
+      margin-bottom: 4px;
+    }
+
+    .step-content p {
+      font-size: 0.95rem;
+      color: var(--gray-600);
+      margin: 0;
+    }
+
+    /* Issues tags */
+    .issues-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .issue-tag {
+      background: var(--blue-soft);
+      border: 1px solid rgba(31, 106, 74, 0.25);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: var(--blue-strong);
+    }
+
+    /* Footer */
+    .footer-card {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(31, 138, 84, 0.16) 0%, rgba(31, 138, 84, 0.08) 100%);
+      border: 2px solid rgba(31, 138, 84, 0.35);
+    }
+
+    .footer-card .thanks {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+
+    .footer-card p {
+      color: #245c38;
+    }
+
+    /* Links section */
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .link-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--gray-200);
+      transition: background 0.15s;
+    }
+
+    .link-item:active {
+      background: var(--gray-200);
+    }
+
+    .link-icon {
+      font-size: 1.5rem;
+    }
+
+    .link-text {
+      flex: 1;
+    }
+
+    .link-text strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .link-text span {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+    }
+
+    .link-arrow {
+      color: var(--gray-500);
+      font-size: 1.2rem;
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .container {
+        max-width: none;
+      }
+
+      .nav-links {
+        display: none !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-hide {
+        display: none !important;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-links">
+    <a href="status.html">📡 Status</a>
+    <a href="flyer.html" class="active">📄 About</a>
+  </div>
+
+  <div class="container">
+    <div class="card print-card no-print">
+      <div class="section-title">
+        <span class="emoji">🖨️</span> Print this page
+      </div>
+      <p>Post this flyer in laundry rooms so residents can read it.</p>
+      <div class="print-actions">
+        <button type="button" class="print-btn" onclick="window.print()">Print About Page</button>
+      </div>
+    </div>
+
+    <div class="card header-card">
+      <h1>🧺 QR Code Reporting</h1>
+      <p>A faster way to report laundry machine problems</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span class="emoji">🔍</span> What is this?
+      </div>
+      <p>We're testing a new QR code system that lets you report broken machines instantly using your phone.</p>
+      <p>Each machine has a QR code sticker — just scan it to submit a report!</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span class="emoji">💡</span> Why are we doing this?
+      </div>
+      <p>To fix machines faster! When you report an issue, we get notified immediately with the exact machine location.</p>
+      <p>No more guessing which machine is broken.</p>
+    </div>
+
+    <div class="card highlight-card print-hide">
+      <div class="section-title">
+        <span class="emoji">🧪</span> Pilot Program
+      </div>
+      <p>This is a pilot test. We're trying it out to see how well it works.</p>
+      <p>Your feedback and participation help us improve!</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span class="emoji">📱</span> How it works
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h3>Find the QR Code</h3>
+            <p>Look for the sticker on the machine</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h3>Scan with Phone</h3>
+            <p>Open your camera and point at the code</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h3>Submit Report</h3>
+            <p>Select the issue and tap submit</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span class="emoji">✅</span> Reporting roles
+      </div>
+      <p>Shareholders can submit issue reports at any time. These reports do not mark a machine as down.</p>
+      <p>Only management can set a machine to DOWN, and the Status Page updates automatically.</p>
+    </div>
+
+    <div class="card print-hide">
+      <div class="section-title">
+        <span class="emoji">⚠️</span> Issues you can report
+      </div>
+      <div class="issues-grid">
+        <span class="issue-tag">Won't start</span>
+        <span class="issue-tag">Shuts off mid-cycle</span>
+        <span class="issue-tag">Not draining</span>
+        <span class="issue-tag">Leaking</span>
+        <span class="issue-tag">Door won't lock</span>
+        <span class="issue-tag">Vibration</span>
+        <span class="issue-tag">Other</span>
+      </div>
+    </div>
+
+    <div class="card print-hide">
+      <div class="section-title">
+        <span class="emoji">🔗</span> Quick Links
+      </div>
+      <div class="links-list">
+        <a href="status.html" class="link-item">
+          <span class="link-icon">📡</span>
+          <div class="link-text">
+            <strong>Machine Status</strong>
+            <span>Check which machines are working</span>
+          </div>
+          <span class="link-arrow">›</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card footer-card">
+      <p class="thanks">🙏 Thank you for participating!</p>
+      <p>Your reports help us identify problems quickly and keep machines running.</p>
+    </div>
+  </div>
+</body>
+</html>

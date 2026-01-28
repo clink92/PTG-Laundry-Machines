@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTG Laundry - Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1f6a4a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="protected-overlay" id="managementGate">
+    <div class="protected-card">
+      <h2>🔐 Management Access</h2>
+      <p>Enter the management PIN to access the dashboard.</p>
+      <div class="field">
+        <input type="password" id="managementPin" placeholder="PIN" inputmode="numeric" pattern="[0-9]*">
+      </div>
+      <button type="button" id="managementPinBtn">Unlock Dashboard</button>
+      <div class="status" id="managementPinStatus" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="nav-links">
+    <a href="qr-generator.html">🖨️ QR Generator</a>
+    <a href="dashboard.html" class="active">📊 Dashboard</a>
+    <a href="status.html">📡 Status Page</a>
+    <a href="flyer.html">📄 About</a>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="header-row">
+        <h1>📊 Issue Trends & Metrics</h1>
+        <button class="refresh-btn" id="refreshBtn" type="button">🔄 Refresh</button>
+      </div>
+      <p>Overview of laundry machine issues reported across all buildings</p>
+    </header>
+
+    <div class="filter-bar">
+      <label for="reporterFilter">👤 Filter by:</label>
+      <select id="reporterFilter">
+        <option value="all">All Reports</option>
+        <option value="shareholder">Shareholders Only</option>
+        <option value="management">Management Only</option>
+      </select>
+      <span class="filter-count" id="filterCount">Showing all reports</span>
+    </div>
+
+    <div class="ai-summary" id="aiSummary">
+      <h2><span class="sparkle">✨</span> AI Analysis</h2>
+      <div class="ai-content" id="aiContent">
+        <p>Analyzing reports...</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number" id="totalReports">0</div>
+        <div class="label">Total Reports</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="number" id="openIssues">0</div>
+        <div class="label">Open Issues</div>
+      </div>
+      <div class="stat-card green">
+        <div class="number" id="resolvedIssues">0</div>
+        <div class="label">Resolved</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="number" id="avgDowntime">--</div>
+        <div class="label">Avg Downtime</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="number" id="fowlerEscalations">0</div>
+        <div class="label">Fowler Escalations</div>
+      </div>
+      <div class="stat-card warm">
+        <div class="number" id="avgFowlerTime">--</div>
+        <div class="label">Avg Fowler Time</div>
+      </div>
+    </div>
+
+    <!-- Open Issues Panel -->
+    <div class="section open-issues-section" id="openIssuesSection" style="display:none;">
+      <h2>🚨 Currently Down Machines</h2>
+      <div id="openIssuesList"></div>
+    </div>
+
+    <!-- Fowler Service Tracking -->
+    <div class="section fowler-section" id="fowlerSection" style="display:none;">
+      <h2>🔧 Fowler Service Tracking</h2>
+      <div id="fowlerDetails"></div>
+    </div>
+
+    <div class="section">
+      <h2>📈 Issues Over Time (Last 8 Weeks)</h2>
+      <div class="timeline-chart" id="timelineChart"></div>
+      <div class="timeline-legend">
+        <div class="building-legend"><div class="legend-color building-a"></div> Bldg A</div>
+        <div class="building-legend"><div class="legend-color building-b"></div> Bldg B</div>
+        <div class="building-legend"><div class="legend-color building-c"></div> Bldg C</div>
+        <div class="building-legend"><div class="legend-color building-d"></div> Bldg D</div>
+        <div class="building-legend"><div class="legend-color building-e"></div> Bldg E</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Issues by Building</h2>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot washer"></div> Washers</div>
+        <div class="legend-item"><div class="legend-dot dryer"></div> Dryers</div>
+      </div>
+      <div class="bar-chart" id="buildingChart"></div>
+    </div>
+
+    <div class="chart-container">
+      <div class="section chart-box">
+        <h2>Issues by Type</h2>
+        <div class="bar-chart" id="issueTypeChart"></div>
+      </div>
+
+      <div class="section chart-box">
+        <h2>Recent Reports</h2>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </div>
+
+    <!-- Feedback Section -->
+    <div class="section" id="feedbackSection">
+      <h2>💬 User Feedback</h2>
+      <div id="feedbackStats" class="feedback-stats">
+        <div class="feedback-pill total">
+          <div id="totalFeedback" class="value">0</div>
+          <div class="label">Total</div>
+        </div>
+        <div class="feedback-pill unread">
+          <div id="unreadFeedback" class="value">0</div>
+          <div class="label">Unread</div>
+        </div>
+      </div>
+      <div id="feedbackList" class="feedback-list"></div>
+    </div>
+
+    <div class="section">
+      <h2>Data Management</h2>
+      <p class="section-note">
+        Reports are stored on the server. Export to back up or share data.
+      </p>
+      <div class="actions">
+        <button id="exportJsonBtn" type="button">📤 Export as JSON</button>
+        <button class="secondary" id="exportCsvBtn" type="button">📄 Export as CSV</button>
+        <button class="danger" id="clearDataBtn" type="button">🗑️ Clear All Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/utils.js"></script>
+  <script src="/assets/dashboard.js"></script>
+  <script>
+    (function() {
+      const gate = document.getElementById('managementGate');
+      const pinInput = document.getElementById('managementPin');
+      const statusEl = document.getElementById('managementPinStatus');
+      const unlockBtn = document.getElementById('managementPinBtn');
+      const storageKey = 'ptg_management_verified';
+
+      function setStatus(message, type) {
+        statusEl.textContent = message;
+        statusEl.className = 'status ' + (type || '');
+      }
+
+      function unlock() {
+        sessionStorage.setItem(storageKey, 'true');
+        gate.style.display = 'none';
+      }
+
+      async function verifyPin() {
+        const pin = pinInput.value.trim();
+        if (!pin) {
+          setStatus('Enter the management PIN.', 'error');
+          return;
+        }
+        setStatus('Verifying...', '');
+        try {
+          const response = await fetch('/api/verify-pin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+          });
+          const result = await response.json();
+          if (result.success) {
+            setStatus('Access granted.', 'success');
+            unlock();
+          } else {
+            setStatus('Invalid PIN. Try again.', 'error');
+          }
+        } catch (err) {
+          setStatus('Unable to verify PIN. Try again.', 'error');
+        }
+      }
+
+      unlockBtn.addEventListener('click', verifyPin);
+      pinInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          verifyPin();
+        }
+      });
+
+      if (sessionStorage.getItem(storageKey) === 'true') {
+        gate.style.display = 'none';
+      } else {
+        gate.style.display = 'flex';
+        setTimeout(() => pinInput.focus(), 50);
+      }
+    })();
+  </script>
+</body>
+</html>

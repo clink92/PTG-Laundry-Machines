@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTG Laundry - Feedback</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1f6a4a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="nav-links" id="navLinks">
+    <a href="status.html">📡 Status Page</a>
+    <a href="flyer.html">📄 About</a>
+  </div>
+
+  <div class="page">
+    <header>
+      <h1>App Feedback</h1>
+      <p class="subtitle">Help us improve this reporting system</p>
+    </header>
+
+    <div class="card note-card">
+      <p>
+        <strong>Note:</strong> This form is for feedback about the app itself (bugs, feature requests, suggestions).
+        To report a broken machine, please scan the QR code on the machine.
+      </p>
+    </div>
+
+    <form id="feedbackForm" novalidate>
+      <div class="field">
+        <label for="feedbackType">Feedback Type</label>
+        <select id="feedbackType" name="feedbackType" required>
+          <option value="">Select a category</option>
+          <option value="bug">🐛 Bug Report - Something isn't working</option>
+          <option value="feature">✨ Feature Request - Suggest an improvement</option>
+          <option value="usability">🎯 Usability - Hard to use or confusing</option>
+          <option value="praise">👍 Praise - Something you love</option>
+          <option value="other">💬 Other Feedback</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="message">Describe your feedback</label>
+        <textarea
+          id="message"
+          name="message"
+          placeholder="For bugs: What happened? What did you expect?&#10;For features: What would you like to see added?&#10;Be as specific as possible..."
+          rows="6"
+          required
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label for="contact">Contact Info (optional)</label>
+        <input
+          type="text"
+          id="contact"
+          name="contact"
+          placeholder="Email or phone if you'd like a response"
+        />
+        <div class="hint">Leave blank to submit anonymously</div>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Submit Feedback</button>
+      </div>
+
+      <div id="status" class="status" aria-live="polite"></div>
+    </form>
+
+    <div class="feedback-thanks" id="thankYou" style="display:none;">
+      <div class="thanks-icon">🙏</div>
+      <h2>Thank You!</h2>
+      <p>Your feedback has been submitted and will be reviewed by management.</p>
+      <button type="button" id="submitAnotherBtn">Submit Another</button>
+    </div>
+  </div>
+
+  <script>
+    const FEEDBACK_API = '/api/feedback';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('feedbackForm');
+      const statusEl = document.getElementById('status');
+      const thankYou = document.getElementById('thankYou');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusEl.textContent = '';
+        statusEl.className = 'status';
+
+        const feedbackType = form.feedbackType.value;
+        const message = form.message.value.trim();
+
+        if (!feedbackType || !message) {
+          statusEl.textContent = 'Please select a category and enter your message.';
+          statusEl.className = 'status error';
+          return;
+        }
+
+        const payload = {
+          id: `fb-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          feedbackType,
+          message,
+          contact: form.contact.value.trim() || null,
+          submittedAt: new Date().toISOString(),
+          read: false
+        };
+
+        try {
+          statusEl.textContent = 'Submitting...';
+          const response = await fetch(FEEDBACK_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json();
+          if (data.success) {
+            form.style.display = 'none';
+            thankYou.style.display = 'block';
+          } else {
+            throw new Error(data.error || 'Failed to submit');
+          }
+        } catch (err) {
+          console.error('Feedback submit error:', err);
+          statusEl.textContent = 'Failed to submit. Please try again.';
+          statusEl.className = 'status error';
+        }
+      });
+
+      document.getElementById('submitAnotherBtn').addEventListener('click', () => {
+        form.reset();
+        form.style.display = 'block';
+        thankYou.style.display = 'none';
+        statusEl.textContent = '';
+        statusEl.className = 'status';
+      });
+    });
+  </script>
+</body>
+</html>

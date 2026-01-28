@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTG Laundry - QR Code Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1f6a4a" />
+  <script>
+    function loadQRCodeFallback() {
+      var script = document.createElement('script');
+      script.src = '/assets/qrcodejs.min.js';
+      document.head.appendChild(script);
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" onerror="loadQRCodeFallback()"></script>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+    :root {
+      --blue: #1f6a4a;
+      --blue-strong: #144d35;
+      --blue-soft: #dff3e7;
+      --green: #1f8a54;
+      --red: #b42318;
+      --orange: #c77a2f;
+      --gray-100: #f6fbf8;
+      --gray-200: #e2ede6;
+      --gray-300: #cddbd3;
+      --gray-500: #5f6f66;
+      --gray-600: #4a5e54;
+      --gray-700: #32463b;
+      --ink: #0f1f17;
+      --surface: #ffffff;
+      --surface-2: #eef6f1;
+      --border: #d5e4dc;
+      --shadow-soft: 0 10px 30px rgba(16, 48, 29, 0.1);
+      --shadow: 0 22px 55px rgba(16, 48, 29, 0.16);
+      --radius: 16px;
+      --font-body: "DM Sans", "Segoe UI", sans-serif;
+      --font-display: "Space Grotesk", "DM Sans", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background:
+        radial-gradient(700px circle at 8% 0%, rgba(31, 106, 74, 0.18), transparent 60%),
+        radial-gradient(520px circle at 92% 10%, rgba(201, 166, 82, 0.18), transparent 55%),
+        radial-gradient(520px circle at 50% 85%, rgba(31, 138, 84, 0.16), transparent 60%),
+        linear-gradient(180deg, #f6fbf8 0%, #f4f8f6 55%, #f8faf9 100%);
+      padding: 15px;
+      -webkit-font-smoothing: antialiased;
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .no-print {
+      max-width: 700px;
+      margin: 0 auto 20px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow);
+    }
+
+    .no-print h1 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .no-print p {
+      color: var(--gray-600);
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .no-print label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .no-print input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid var(--gray-300);
+      border-radius: 12px;
+      margin-bottom: 15px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .no-print select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid var(--gray-300);
+      border-radius: 12px;
+      min-height: 48px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .no-print input:focus,
+    .no-print select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(31, 106, 74, 0.18);
+    }
+
+    .machine-entries {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 500px) {
+      .machine-entries {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+    }
+
+    .machine-entry {
+      background: var(--surface-2);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .machine-entry h3 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--gray-700);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form-group {
+      flex: 1;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      margin-bottom: 3px;
+    }
+
+    .no-print button {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-strong) 100%);
+      color: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 14px 20px;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 48px;
+      touch-action: manipulation;
+      box-shadow: 0 10px 20px rgba(31, 106, 74, 0.25);
+      transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+    }
+
+    .no-print button:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .no-print button:active {
+      transform: scale(0.98);
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, #1f8a54 0%, #156a40 100%) !important;
+      box-shadow: 0 10px 18px rgba(31, 138, 84, 0.25);
+    }
+
+    .secondary-btn {
+      background: var(--gray-600) !important;
+      box-shadow: none;
+    }
+
+    .secondary-btn:hover {
+      background: var(--gray-700) !important;
+    }
+
+    .compact-btn {
+      padding: 10px 18px;
+      font-size: 0.95rem;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .button-row button {
+      margin-left: 0 !important;
+    }
+
+    @media (max-width: 500px) {
+      .button-row {
+        flex-direction: column;
+      }
+      .button-row button {
+        width: 100%;
+      }
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 500px) {
+      .qr-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    .qr-card {
+      background: #fff;
+      border: 2px solid #000;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+
+    .qr-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      color: var(--gray-700);
+    }
+
+    .qr-card .machine-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .qr-card .machine-code {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .qr-card .qr-image {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-card .qr-image img,
+    .qr-card .qr-image canvas {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .qr-card .instructions {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+      line-height: 1.4;
+      border-top: 1px solid #ddd;
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    .qr-card .instructions strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-links {
+      text-align: center;
+      margin: 16px auto 18px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      max-width: 980px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-links a {
+      color: var(--blue);
+      text-decoration: none;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 999px;
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .nav-links a:hover, .nav-links a:active {
+      text-decoration: none;
+      background: var(--blue-soft);
+      color: var(--blue-strong);
+      transform: translateY(-1px);
+    }
+
+    .nav-links a.active {
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(31, 106, 74, 0.25);
+    }
+
+    .protected-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 18, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2000;
+      backdrop-filter: blur(4px);
+    }
+
+    .protected-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid rgba(31, 106, 74, 0.2);
+      box-shadow: 0 24px 60px rgba(16, 48, 29, 0.2);
+      padding: 22px;
+      text-align: left;
+    }
+
+    .protected-card h2 {
+      margin: 0 0 6px 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--ink);
+    }
+
+    .protected-card p {
+      margin: 0 0 16px 0;
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .protected-card .status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .protected-card .status.error {
+      color: var(--red);
+    }
+
+    .protected-card .status.success {
+      color: var(--green);
+    }
+
+    .status-link {
+      color: var(--blue);
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    /* QR Preview Modal */
+    .qr-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-modal-overlay.active {
+      display: flex;
+    }
+
+    .qr-modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      max-width: 320px;
+      width: 90%;
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow);
+    }
+
+    .qr-modal h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: var(--gray-600);
+    }
+
+    .qr-modal .modal-machine {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .qr-modal .modal-code {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 16px;
+    }
+
+    .qr-modal .modal-qr {
+      margin: 0 auto 16px;
+      width: 200px;
+      height: 200px;
+    }
+
+    .qr-modal button {
+      background: var(--gray-700);
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .qr-modal button:hover {
+      background: var(--gray-600);
+    }
+
+    .qr-thumb {
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .qr-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .no-print, .nav-links, .qr-modal-overlay {
+        display: none !important;
+      }
+
+      .qr-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 10px;
+      }
+
+      .qr-card {
+        border: 2px solid #000;
+        padding: 15px;
+        break-inside: avoid;
+      }
+    }
+
+    /* Machine Status Styles */
+    .status-section {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow);
+    }
+
+    .status-section h2 {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 15px;
+    }
+
+    .building-status {
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .building-header {
+      background: var(--surface-2);
+      padding: 10px 15px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .machine-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--gray-200);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .machine-status-row:hover {
+      background: var(--surface-2);
+    }
+
+    .machine-status-row:last-child {
+      border-bottom: none;
+    }
+
+    .machine-name {
+      font-weight: 500;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-badge.active {
+      background: rgba(31, 138, 84, 0.15);
+      color: var(--green);
+    }
+
+    .status-badge.down {
+      background: rgba(180, 35, 24, 0.15);
+      color: var(--red);
+    }
+
+    .issue-reason {
+      font-size: 0.75rem;
+      color: var(--gray-600);
+      margin-top: 2px;
+    }
+
+    .downtime-info {
+      font-size: 0.75rem;
+      color: var(--orange);
+    }
+
+    /* Changelog Styles */
+    .changelog-section {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow);
+    }
+
+    .changelog-section h2 {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      font-family: var(--font-display);
+    }
+
+    .changelog-filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .changelog-filters select {
+      padding: 8px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .changelog-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .changelog-entry {
+      display: flex;
+      gap: 15px;
+      padding: 12px;
+      border-bottom: 1px solid var(--gray-200);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .changelog-entry:hover {
+      background: var(--surface-2);
+    }
+
+    .changelog-entry:last-child {
+      border-bottom: none;
+    }
+
+    .changelog-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .changelog-icon.down {
+      background: rgba(180, 35, 24, 0.15);
+    }
+
+    .changelog-icon.resolved {
+      background: rgba(31, 138, 84, 0.15);
+    }
+
+    .changelog-details {
+      flex: 1;
+    }
+
+    .changelog-machine {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .changelog-issue {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+    }
+
+    .changelog-meta {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--gray-500);
+    }
+
+    .changelog-duration {
+      font-weight: 600;
+      color: var(--orange);
+    }
+
+    .no-changelog {
+      text-align: center;
+      padding: 30px;
+      color: var(--gray-500);
+    }
+  </style>
+</head>
+<body>
+  <div class="protected-overlay" id="managementGate">
+    <div class="protected-card">
+      <h2>🔐 Management Access</h2>
+      <p>Enter the management PIN to access the QR generator.</p>
+      <div class="form-group">
+        <input type="password" id="managementPin" placeholder="PIN" inputmode="numeric" pattern="[0-9]*">
+      </div>
+      <button type="button" id="managementPinBtn">Unlock QR Generator</button>
+      <div class="status" id="managementPinStatus" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="nav-links">
+    <a href="qr-generator.html" class="active">🖨️ QR Generator</a>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="status.html">📡 Status Page</a>
+    <a href="flyer.html">📄 About</a>
+  </div>
+
+  <div class="no-print">
+    <h1>🖨️ PTG Laundry Machine QR Code Generator</h1>
+    <p>Generate up to 4 printable QR codes at a time. Select building and type, numbers auto-increment. Print and cut.</p>
+    
+    <div class="machine-entries">
+      <div class="machine-entry" data-index="0">
+        <h3>Machine 1</h3>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:0.7;">
+            <label>#:</label>
+            <input type="text" class="machineNumber" readonly value="" style="background:#eee;text-align:center;" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+      
+      <div class="machine-entry" data-index="1">
+        <h3>Machine 2</h3>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:0.7;">
+            <label>#:</label>
+            <input type="text" class="machineNumber" readonly value="" style="background:#eee;text-align:center;" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+      
+      <div class="machine-entry" data-index="2">
+        <h3>Machine 3</h3>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:0.7;">
+            <label>#:</label>
+            <input type="text" class="machineNumber" readonly value="" style="background:#eee;text-align:center;" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+      
+      <div class="machine-entry" data-index="3">
+        <h3>Machine 4</h3>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;">
+            <label>Building:</label>
+            <select class="building">
+              <option value="">--</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Type:</label>
+            <select class="machineType">
+              <option value="Washer">Washer</option>
+              <option value="Dryer">Dryer</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:0.7;">
+            <label>#:</label>
+            <input type="text" class="machineNumber" readonly value="" style="background:#eee;text-align:center;" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Machine Code (6 digits):</label>
+            <input type="text" class="machineCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="e.g. 123456" />
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="button-row">
+      <button id="generateQRsBtn" type="button">Generate QR Codes</button>
+      <button class="print-btn" id="printBtn" type="button">🖨️ Print</button>
+      <button class="secondary-btn" id="clearPreviewBtn" type="button">🗑️ Clear Preview</button>
+    </div>
+  </div>
+
+  <div class="qr-grid" id="qrGrid"></div>
+
+  <!-- QR Preview Modal -->
+  <div class="qr-modal-overlay" id="qrModal">
+    <div class="qr-modal">
+      <h3 id="modalBuilding">Building A</h3>
+      <div class="modal-machine" id="modalMachine">Washer 1</div>
+      <div class="modal-code" id="modalCode" style="display:none;"></div>
+      <div class="modal-qr" id="modalQR"></div>
+      <button id="closeQRModalBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <div class="no-print" style="margin-top: 20px;">
+    <h2 style="font-size: 1.2rem; margin-bottom: 15px;">📋 Generated QR Codes Log</h2>
+    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">These QR codes have been generated. Delete individual entries to regenerate a machine's QR code.</p>
+    <div id="qrLog" style="max-height: 300px; overflow-y: auto;"></div>
+  </div>
+
+  <!-- Status Page QR Code Section -->
+  <div class="no-print" style="margin-top: 20px;">
+    <h2 style="font-size: 1.2rem; margin-bottom: 15px;">📡 Public Status Page QR Code</h2>
+    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">Post this QR code in laundry rooms so residents can check machine status without reporting.</p>
+    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+      <div id="statusPageQR" style="width: 150px; height: 150px; border: 2px solid #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: white;"></div>
+      <div>
+        <p style="margin: 0 0 10px 0;"><strong>Status Page URL:</strong></p>
+        <a href="/status.html" target="_blank" id="statusPageUrl" class="status-link"></a>
+        <p style="margin: 12px 0 8px 0;"><strong>Print‑Ready Poster:</strong></p>
+        <a href="/status-poster.html" target="_blank" id="statusPosterUrl" class="status-link"></a>
+        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="print-btn compact-btn" id="printStatusQRBtn" type="button">🖨️ Print Poster</button>
+          <button class="secondary-btn compact-btn" id="openStatusPosterBtn" type="button">🔗 Open Poster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Machine Status Section -->
+  <div class="status-section no-print">
+    <h2>🟢 Machine Status</h2>
+    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">Current status of all registered machines. Issues reported by management are shown here.</p>
+    <div class="status-grid" id="machineStatusGrid">
+      <p style="color: #999; text-align: center; padding: 20px;">Loading machine status...</p>
+    </div>
+  </div>
+
+  <!-- Downtime Changelog Section -->
+  <div class="changelog-section no-print">
+    <h2>📜 Downtime Changelog</h2>
+    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">History of all machine downtime events.</p>
+    <div class="changelog-filters">
+      <select id="changelogBuilding">
+        <option value="all">All Buildings</option>
+        <option value="A">Building A</option>
+        <option value="B">Building B</option>
+        <option value="C">Building C</option>
+        <option value="D">Building D</option>
+        <option value="E">Building E</option>
+      </select>
+      <select id="changelogStatus">
+        <option value="all">All Events</option>
+        <option value="open">Currently Down</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </div>
+    <div class="changelog-list" id="changelogList">
+      <p class="no-changelog">Loading changelog...</p>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = window.location.origin;
+    const MAX_PER_TYPE = 5; // Max 5 washers and 5 dryers per building
+    const QR_LOG_API = '/api/qr-log';
+    const REPORTS_API = '/api/reports';
+    const MACHINE_CODE_LENGTH = 6;
+
+    function sanitizeMachineCode(value) {
+      return value.replace(/\D/g, "").slice(0, MACHINE_CODE_LENGTH);
+    }
+
+    function buildReportUrl(building, machine, machineCode) {
+      const url = new URL(`${BASE_URL}/`);
+      url.searchParams.set("building", building);
+      url.searchParams.set("machine", machine);
+      if (machineCode) {
+        url.searchParams.set("machineCode", machineCode);
+      }
+      return url.toString();
+    }
+
+    const ISSUE_LABELS = {
+      will_not_start: "Won't start",
+      shuts_off_mid_cycle: "Shuts off mid-cycle",
+      not_draining: "Not draining",
+      leaking: "Leaking",
+      door_wont_lock: "Door won't lock",
+      vibration: "Vibration/banging",
+      electrical: "Electrical issue",
+      other: "Other"
+    };
+
+    let generatedQRs = []; // Log of all generated QR codes from database
+    let allReports = []; // All issue reports
+
+    function isDownReport(report) {
+      return report.reporterType === 'management' && (report.isDown === true || report.isDown === undefined);
+    }
+
+    // Fetch issue reports from server
+    async function fetchReports() {
+      try {
+        const response = await fetch(REPORTS_API);
+        const data = await response.json();
+        allReports = data.reports || [];
+        renderMachineStatus();
+        renderChangelog();
+      } catch (err) {
+        console.error('Failed to fetch reports:', err);
+        allReports = [];
+      }
+    }
+
+    // Format duration
+    function formatDuration(ms) {
+      const minutes = Math.floor(ms / 60000);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      
+      if (days > 0) {
+        return `${days}d ${hours % 24}h`;
+      } else if (hours > 0) {
+        return `${hours}h ${minutes % 60}m`;
+      } else {
+        return `${minutes}m`;
+      }
+    }
+
+    // Get duration since date
+    function getDurationSince(dateStr) {
+      return formatDuration(new Date() - new Date(dateStr));
+    }
+
+    // Render machine status grid
+    function renderMachineStatus() {
+      const grid = document.getElementById('machineStatusGrid');
+      
+      if (generatedQRs.length === 0) {
+        grid.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No machines registered yet. Generate QR codes to see machine status.</p>';
+        return;
+      }
+
+      // Group machines by building
+      const byBuilding = {};
+      generatedQRs.forEach(qr => {
+        if (!byBuilding[qr.building]) {
+          byBuilding[qr.building] = [];
+        }
+        byBuilding[qr.building].push(qr);
+      });
+
+      // Get open issues for quick lookup (only ones where machine is down)
+      const openIssues = {};
+      allReports.filter(r => !r.resolvedAt && isDownReport(r)).forEach(r => {
+        const key = `${r.building}-${r.machine}`;
+        if (!openIssues[key]) {
+          openIssues[key] = r;
+        }
+      });
+
+      const buildings = Object.keys(byBuilding).sort();
+      
+      grid.innerHTML = buildings.map(building => {
+        const machines = byBuilding[building].sort((a, b) => a.machine.localeCompare(b.machine));
+        
+        return `
+          <div class="building-status">
+            <div class="building-header">Building ${building}</div>
+            ${machines.map(m => {
+              const key = `${m.building}-${m.machine}`;
+              const issue = openIssues[key];
+              const isDown = !!issue;
+              const machineUrl = buildReportUrl(m.building, m.machine, m.machineCode);
+              
+              // Fowler status for down machines
+              let fowlerInfo = '';
+              if (isDown) {
+                if (issue.fowlerOpenedAt && issue.fowlerClosedAt) {
+                  fowlerInfo = '<div style="color: #2e7d32; font-size: 0.75rem;">🔧 Fowler: ✓ Done</div>';
+                } else if (issue.fowlerOpenedAt) {
+                  fowlerInfo = '<div style="color: #e65100; font-size: 0.75rem;">🔧 Fowler: Pending</div>';
+                } else {
+                  fowlerInfo = '<div style="color: #999; font-size: 0.75rem;">🔧 Fowler: Not submitted</div>';
+                }
+              }
+              
+              return `
+                <div class="machine-status-row" data-machine-url="${machineUrl}" title="Click to report/resolve issue" style="cursor: pointer;">
+                  <div>
+                    <div class="machine-name">${m.machine}</div>
+                    ${isDown ? `
+                      <div class="issue-reason">${ISSUE_LABELS[issue.issueType] || issue.issueType}</div>
+                      <div class="downtime-info">Down for ${getDurationSince(issue.reportedAt)}</div>
+                      ${fowlerInfo}
+                    ` : ''}
+                  </div>
+                  <span class="status-badge ${isDown ? 'down' : 'active'}">
+                    ${isDown ? '🔴 Down' : '🟢 Active'}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render changelog
+    function renderChangelog() {
+      const list = document.getElementById('changelogList');
+      const buildingFilter = document.getElementById('changelogBuilding').value;
+      const statusFilter = document.getElementById('changelogStatus').value;
+
+      // Filter reports
+      let filtered = allReports;
+      
+      if (buildingFilter !== 'all') {
+        filtered = filtered.filter(r => r.building === buildingFilter);
+      }
+      
+      if (statusFilter === 'open') {
+        filtered = filtered.filter(r => !r.resolvedAt);
+      } else if (statusFilter === 'resolved') {
+        filtered = filtered.filter(r => r.resolvedAt);
+      }
+
+      // Sort by most recent first
+      filtered = filtered.sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt));
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p class="no-changelog">No downtime events found.</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(report => {
+        const isResolved = !!report.resolvedAt;
+        const reportDate = new Date(report.reportedAt);
+        const dateStr = reportDate.toLocaleDateString();
+        const timeStr = reportDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const machineUrl = buildReportUrl(report.building, report.machine, report.machineCode);
+        
+        let durationStr = '';
+        if (isResolved) {
+          const duration = new Date(report.resolvedAt) - new Date(report.reportedAt);
+          durationStr = `Downtime: ${formatDuration(duration)}`;
+        } else {
+          durationStr = `Down for: ${getDurationSince(report.reportedAt)}`;
+        }
+
+        // Fowler status and duration
+        let fowlerStatus = '';
+        if (report.fowlerOpenedAt && report.fowlerClosedAt) {
+          const fowlerDuration = new Date(report.fowlerClosedAt) - new Date(report.fowlerOpenedAt);
+          fowlerStatus = `<div style="color: #2e7d32; font-size: 0.8rem;">🔧 Fowler: ✓ Done (${formatDuration(fowlerDuration)} with Fowler)</div>`;
+        } else if (report.fowlerOpenedAt) {
+          fowlerStatus = `<div style="color: #e65100; font-size: 0.8rem;">🔧 Fowler: Pending (${getDurationSince(report.fowlerOpenedAt)} with Fowler)</div>`;
+        } else if (!isResolved) {
+          fowlerStatus = '<div style="color: #999; font-size: 0.8rem;">🔧 Fowler: Not submitted</div>';
+        }
+
+        return `
+          <div class="changelog-entry" data-machine-url="${machineUrl}" title="Click to report/resolve issue" style="cursor: pointer;">
+            <div class="changelog-icon ${isResolved ? 'resolved' : 'down'}">
+              ${isResolved ? '✅' : '🔴'}
+            </div>
+            <div class="changelog-details">
+              <div class="changelog-machine">Building ${report.building} · ${report.machine}</div>
+              <div class="changelog-issue">${ISSUE_LABELS[report.issueType] || report.issueType}</div>
+              ${report.description ? `<div class="changelog-issue" style="font-style: italic;">"${report.description}"</div>` : ''}
+              ${fowlerStatus}
+            </div>
+            <div class="changelog-meta">
+              <div>${dateStr} ${timeStr}</div>
+              <div class="changelog-duration">${durationStr}</div>
+              ${isResolved ? `<div style="color: #2e7d32;">✓ Resolved</div>` : '<div style="color: #c62828;">⚠ Active</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Fetch existing QR log from server
+    async function fetchQRLog() {
+      try {
+        const response = await fetch(QR_LOG_API);
+        const data = await response.json();
+        generatedQRs = data.qrCodes || [];
+        renderQRLog();
+        updateNumbers(); // Update numbers based on log
+        renderMachineStatus(); // Also update machine status
+      } catch (err) {
+        console.error('Failed to fetch QR log:', err);
+        generatedQRs = [];
+      }
+    }
+
+    // Save QR code to log
+    async function saveToQRLog(building, machine, machineCode) {
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        building,
+        machine,
+        machineCode,
+        createdAt: new Date().toISOString()
+      };
+      
+      try {
+        const response = await fetch(QR_LOG_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+        const data = await response.json();
+        if (data.success) {
+          generatedQRs.push(entry);
+          renderQRLog();
+          updateNumbers(); // Update numbers after saving
+          renderMachineStatus(); // Update machine status
+        }
+      } catch (err) {
+        console.error('Failed to save QR log:', err);
+      }
+    }
+
+    // Check if QR already exists
+    function isQRGenerated(building, machine) {
+      return generatedQRs.some(qr => qr.building === building && qr.machine === machine);
+    }
+
+    // Get used numbers for a building+type from the log
+    function getUsedNumbers(building, type) {
+      const used = [];
+      generatedQRs.forEach(qr => {
+        if (qr.building === building && qr.machine.startsWith(type)) {
+          const num = parseInt(qr.machine.replace(type + ' ', ''));
+          if (!isNaN(num)) {
+            used.push(num);
+          }
+        }
+      });
+      return used;
+    }
+
+    // Get next available number for a building+type
+    function getNextAvailableNumber(building, type, excludeNumbers = []) {
+      const usedInLog = getUsedNumbers(building, type);
+      const allUsed = [...usedInLog, ...excludeNumbers];
+      
+      for (let i = 1; i <= MAX_PER_TYPE; i++) {
+        if (!allUsed.includes(i)) {
+          return i;
+        }
+      }
+      return null; // All 5 used
+    }
+
+    // Update number fields based on log + current selections
+    function updateNumbers() {
+      const entries = document.querySelectorAll(".machine-entry");
+      const currentAssignments = {}; // Track what we assign in this batch
+      
+      entries.forEach((entry) => {
+        const building = entry.querySelector(".building").value;
+        const machineType = entry.querySelector(".machineType").value;
+        const numberInput = entry.querySelector(".machineNumber");
+        
+        if (!building) {
+          numberInput.value = "";
+          numberInput.style.background = "#eee";
+          return;
+        }
+        
+        const key = `${building}-${machineType}`;
+        if (!currentAssignments[key]) {
+          currentAssignments[key] = [];
+        }
+        
+        const num = getNextAvailableNumber(building, machineType, currentAssignments[key]);
+        
+        if (num) {
+          numberInput.value = num;
+          numberInput.style.background = "#eee";
+          currentAssignments[key].push(num);
+        } else {
+          numberInput.value = "FULL";
+          numberInput.style.background = "#ffcccc";
+        }
+      });
+    }
+
+    // Render QR log table
+    function renderQRLog() {
+      const logDiv = document.getElementById('qrLog');
+      
+      if (generatedQRs.length === 0) {
+        logDiv.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No QR codes generated yet.</p>';
+        return;
+      }
+
+      // Group by building
+      const byBuilding = {};
+      generatedQRs.forEach(qr => {
+        if (!byBuilding[qr.building]) {
+          byBuilding[qr.building] = [];
+        }
+        byBuilding[qr.building].push(qr);
+      });
+
+      // Sort buildings
+      const buildings = Object.keys(byBuilding).sort();
+      
+      logDiv.innerHTML = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+          <thead>
+            <tr style="background: #f0f0f0;">
+              <th style="padding: 8px; text-align: center; border-bottom: 2px solid #ddd; width: 50px;">QR</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Building</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Machine</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Machine Code</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">Created</th>
+              <th style="padding: 8px; text-align: center; border-bottom: 2px solid #ddd;">Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${buildings.map(b => 
+              byBuilding[b]
+                .sort((a, c) => a.machine.localeCompare(c.machine))
+                .map(qr => `
+                  <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">
+                      <div class="qr-thumb" id="thumb-${qr.id}" data-qr-preview data-building="${qr.building}" data-machine="${qr.machine}" data-code="${qr.machineCode || ''}"></div>
+                    </td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>${qr.building}</strong></td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">${qr.machine}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">${qr.machineCode ? qr.machineCode : '--'}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">${new Date(qr.createdAt).toLocaleDateString()}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">
+                      <button class="delete-qr-btn" data-qr-id="${qr.id}" type="button" style="background: #ff4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">✕</button>
+                    </td>
+                  </tr>
+                `).join('')
+            ).join('')}
+          </tbody>
+        </table>
+        <p style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+          Total: ${generatedQRs.length} QR codes generated
+        </p>
+      `;
+
+      // Generate mini QR thumbnails
+      setTimeout(() => {
+        generatedQRs.forEach(qr => {
+          const thumbEl = document.getElementById(`thumb-${qr.id}`);
+          if (thumbEl && !thumbEl.querySelector('canvas')) {
+            const reportUrl = buildReportUrl(qr.building, qr.machine, qr.machineCode);
+            new QRCode(thumbEl, {
+              text: reportUrl,
+              width: 36,
+              height: 36,
+              colorDark: "#000000",
+              colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.L
+            });
+          }
+        });
+      }, 50);
+    }
+
+    // Delete single QR from log
+    async function deleteQR(id) {
+      if (!confirm('Delete this QR code from the log? This will allow you to regenerate it.')) return;
+      
+      try {
+        await fetch(`${QR_LOG_API}?id=${id}`, { method: 'DELETE' });
+        generatedQRs = generatedQRs.filter(qr => qr.id !== id);
+        renderQRLog();
+        updateNumbers();
+      } catch (err) {
+        console.error('Failed to delete QR:', err);
+        alert('Failed to delete. Please try again.');
+      }
+    }
+
+    // Show QR preview modal
+    function showQRPreview(building, machine, machineCode) {
+      document.getElementById('modalBuilding').textContent = `Building ${building}`;
+      document.getElementById('modalMachine').textContent = machine;
+      const modalCode = document.getElementById('modalCode');
+      if (machineCode) {
+        modalCode.textContent = `Machine Code ${machineCode}`;
+        modalCode.style.display = 'block';
+      } else {
+        modalCode.textContent = '';
+        modalCode.style.display = 'none';
+      }
+      
+      const modalQR = document.getElementById('modalQR');
+      modalQR.innerHTML = '';
+      
+      const reportUrl = buildReportUrl(building, machine, machineCode);
+      new QRCode(modalQR, {
+        text: reportUrl,
+        width: 200,
+        height: 200,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      
+      document.getElementById('qrModal').classList.add('active');
+    }
+
+    // Close QR preview modal
+    function closeQRModal(event) {
+      if (!event || event.target.id === 'qrModal') {
+        document.getElementById('qrModal').classList.remove('active');
+      }
+    }
+
+    // Clear the QR preview (not the log)
+    function clearGeneratedQRs() {
+      document.getElementById("qrGrid").innerHTML = '';
+    }
+
+    // Add event listeners to update numbers when building or type changes
+    document.querySelectorAll(".building, .machineType").forEach(el => {
+      el.addEventListener("change", updateNumbers);
+    });
+
+    document.querySelectorAll(".machineCode").forEach(el => {
+      el.addEventListener("input", () => {
+        const sanitized = sanitizeMachineCode(el.value);
+        if (el.value !== sanitized) {
+          el.value = sanitized;
+        }
+      });
+    });
+
+    function generateQRs() {
+      const grid = document.getElementById("qrGrid");
+      grid.innerHTML = "";
+
+      if (typeof QRCode === "undefined") {
+        if (typeof loadQRCodeFallback === "function") {
+          loadQRCodeFallback();
+        }
+        grid.innerHTML = '<p style="text-align:center;color:#c62828;padding:40px;">QR library failed to load. Please refresh and try again.</p>';
+        return;
+      }
+
+      const entries = document.querySelectorAll(".machine-entry");
+      let generated = 0;
+      let duplicates = [];
+      let invalidCodes = [];
+      let missingCodes = [];
+      
+      entries.forEach((entry, index) => {
+        const building = entry.querySelector(".building").value;
+        if (!building) return; // Skip if no building selected
+        
+        const machineType = entry.querySelector(".machineType").value;
+        const machineNumber = entry.querySelector(".machineNumber").value;
+        
+        if (!machineNumber || machineNumber === "MAX") return; // Skip if no valid number
+        
+        const machine = `${machineType} ${machineNumber}`;
+        const machineCodeInput = entry.querySelector(".machineCode");
+        const rawMachineCode = machineCodeInput ? machineCodeInput.value.trim() : "";
+        const machineCode = machineCodeInput ? sanitizeMachineCode(rawMachineCode) : "";
+
+        if (machineCodeInput && rawMachineCode !== machineCode) {
+          machineCodeInput.value = machineCode;
+        }
+
+        if (machineCode) {
+          if (machineCode.length !== MACHINE_CODE_LENGTH) {
+            invalidCodes.push(`Building ${building} - ${machine} (Machine Code must be ${MACHINE_CODE_LENGTH} digits)`);
+            if (machineCodeInput) {
+              machineCodeInput.style.background = "#ffcccc";
+            }
+            return;
+          }
+        } else {
+          if (machineCodeInput) {
+            machineCodeInput.style.background = "";
+          }
+          missingCodes.push(`Building ${building} - ${machine}`);
+        }
+        
+        // Check for duplicates
+        if (isQRGenerated(building, machine)) {
+          duplicates.push(`Building ${building} - ${machine}`);
+          return;
+        }
+        
+        const reportUrl = buildReportUrl(building, machine, machineCode);
+
+        const card = document.createElement("div");
+        card.className = "qr-card";
+
+        const qrId = `qr-${index}-${Date.now()}`;
+        const machineCodeMarkup = machineCode ? `<div class="machine-code">Machine Code ${machineCode}</div>` : "";
+        card.innerHTML = `
+          <h2>Building ${building}</h2>
+          <div class="machine-name">${machine}</div>
+          ${machineCodeMarkup}
+          <div class="qr-image" id="${qrId}"></div>
+          <div class="instructions">
+            <strong>Having an issue?</strong>
+            Scan to report a problem or check machine status.
+          </div>
+        `;
+
+        grid.appendChild(card);
+
+        // Generate QR code using QRCode.js library
+        new QRCode(document.getElementById(qrId), {
+          text: reportUrl,
+          width: 160,
+          height: 160,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        // Save to log
+        saveToQRLog(building, machine, machineCode);
+        generated++;
+      });
+
+      if (duplicates.length > 0) {
+        alert(`⚠️ Skipped duplicates (already generated):\n\n${duplicates.join('\n')}`);
+      }
+
+      if (invalidCodes.length > 0) {
+        alert(`⚠️ Invalid Machine Code (must be ${MACHINE_CODE_LENGTH} digits):\n\n${invalidCodes.join('\n')}`);
+      }
+
+      if (missingCodes.length > 0) {
+        alert(`ℹ️ QR codes generated without Machine Code:\n\n${missingCodes.join('\n')}`);
+      }
+
+      if (generated === 0 && duplicates.length === 0 && invalidCodes.length === 0) {
+        grid.innerHTML = '<p style="text-align:center;color:#666;padding:40px;">Select at least one building above, then click Generate.</p>';
+      }
+    }
+
+    // Generate Status Page QR Code
+    function generateStatusPageQR() {
+      const statusUrl = `${BASE_URL}/status.html`;
+      const posterUrl = `${BASE_URL}/status-poster-v2.html?v=20260127`;
+      const container = document.getElementById('statusPageQR');
+      const urlDisplay = document.getElementById('statusPageUrl');
+      const posterDisplay = document.getElementById('statusPosterUrl');
+      
+      container.innerHTML = '';
+      urlDisplay.textContent = statusUrl;
+      urlDisplay.href = '/status.html';
+      if (posterDisplay) {
+        posterDisplay.textContent = posterUrl;
+        posterDisplay.href = '/status-poster-v2.html?v=20260127';
+      }
+
+      if (typeof QRCode === "undefined") {
+        if (typeof loadQRCodeFallback === "function") {
+          loadQRCodeFallback();
+        }
+        container.innerHTML = '<div style="color:#c62828;font-size:0.85rem;text-align:center;">QR library failed to load.</div>';
+        return;
+      }
+      
+      new QRCode(container, {
+        text: statusUrl,
+        width: 140,
+        height: 140,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Print Status Page QR
+    function printStatusQR() {
+      window.open(`${BASE_URL}/status-poster-v2.html?v=20260127`, '_blank');
+    }
+
+    // Initialize
+    document.addEventListener("DOMContentLoaded", () => {
+      updateNumbers();
+      fetchQRLog();
+      fetchReports(); // Fetch reports for machine status and changelog
+      generateStatusPageQR(); // Generate the status page QR code
+      
+      // Set up event listeners for static elements
+      document.getElementById('generateQRsBtn').addEventListener('click', generateQRs);
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+      document.getElementById('clearPreviewBtn').addEventListener('click', clearGeneratedQRs);
+      document.getElementById('printStatusQRBtn').addEventListener('click', printStatusQR);
+      document.getElementById('openStatusPosterBtn').addEventListener('click', () => {
+        window.open(`${BASE_URL}/status-poster-v2.html?v=20260127`, '_blank');
+      });
+      document.getElementById('changelogBuilding').addEventListener('change', renderChangelog);
+      document.getElementById('changelogStatus').addEventListener('change', renderChangelog);
+      
+      // QR Modal - close button and overlay click
+      document.getElementById('closeQRModalBtn').addEventListener('click', closeQRModal);
+      document.getElementById('qrModal').addEventListener('click', (e) => {
+        if (e.target.id === 'qrModal') closeQRModal();
+      });
+      
+      // Event delegation for QR log - thumbnails and delete buttons
+      document.getElementById('qrLog').addEventListener('click', (e) => {
+        // QR thumbnail click for preview
+        const thumb = e.target.closest('[data-qr-preview]');
+        if (thumb) {
+          showQRPreview(thumb.dataset.building, thumb.dataset.machine, thumb.dataset.code);
+          return;
+        }
+        // Delete button click
+        const deleteBtn = e.target.closest('.delete-qr-btn');
+        if (deleteBtn) {
+          deleteQR(deleteBtn.dataset.qrId);
+        }
+      });
+      
+      // Event delegation for machine status and changelog - clickable rows
+      document.getElementById('machineStatusGrid').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-machine-url]');
+        if (row) window.open(row.dataset.machineUrl, '_blank');
+      });
+      
+      document.getElementById('changelogList').addEventListener('click', (e) => {
+        const entry = e.target.closest('[data-machine-url]');
+        if (entry) window.open(entry.dataset.machineUrl, '_blank');
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      const gate = document.getElementById('managementGate');
+      const pinInput = document.getElementById('managementPin');
+      const statusEl = document.getElementById('managementPinStatus');
+      const unlockBtn = document.getElementById('managementPinBtn');
+      const storageKey = 'ptg_management_verified';
+
+      function setStatus(message, type) {
+        statusEl.textContent = message;
+        statusEl.className = 'status ' + (type || '');
+      }
+
+      function unlock() {
+        sessionStorage.setItem(storageKey, 'true');
+        gate.style.display = 'none';
+      }
+
+      async function verifyPin() {
+        const pin = pinInput.value.trim();
+        if (!pin) {
+          setStatus('Enter the management PIN.', 'error');
+          return;
+        }
+        setStatus('Verifying...', '');
+        try {
+          const response = await fetch('/api/verify-pin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+          });
+          const result = await response.json();
+          if (result.success) {
+            setStatus('Access granted.', 'success');
+            unlock();
+          } else {
+            setStatus('Invalid PIN. Try again.', 'error');
+          }
+        } catch (err) {
+          setStatus('Unable to verify PIN. Try again.', 'error');
+        }
+      }
+
+      unlockBtn.addEventListener('click', verifyPin);
+      pinInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          verifyPin();
+        }
+      });
+
+      if (sessionStorage.getItem(storageKey) === 'true') {
+        gate.style.display = 'none';
+      } else {
+        gate.style.display = 'flex';
+        setTimeout(() => pinInput.focus(), 50);
+      }
+    })();
+  </script>
+</body>
+</html>

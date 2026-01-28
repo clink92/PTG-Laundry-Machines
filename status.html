@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTG Laundry - Status</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1f6a4a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    .poster-callout {
+      margin: 16px 0 20px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .poster-callout h2 {
+      font-size: 1.05rem;
+      margin: 0;
+    }
+    .poster-callout p {
+      margin: 4px 0 0;
+      color: #475569;
+      font-size: 0.92rem;
+    }
+    .poster-btn {
+      background: #0b1020;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .poster-btn small {
+      display: block;
+      font-weight: 500;
+      opacity: 0.75;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-links">
+    <a href="status.html" class="active">📡 Status Page</a>
+    <a href="flyer.html">📄 About</a>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="header-row">
+        <h1>📡 Laundry Room Status</h1>
+        <button class="refresh-btn" id="refreshBtn" type="button">🔄 Refresh</button>
+      </div>
+      <p>Real-time status of all laundry machines across the complex</p>
+    </header>
+
+    <div class="poster-callout">
+      <div>
+        <h2>🖨️ Print the Laundry Room Poster</h2>
+        <p>Full‑page, print‑ready poster for the laundry room wall.</p>
+      </div>
+      <a class="poster-btn" href="/status-poster-v2.html?v=20260127" target="_blank" rel="noopener">
+        Print Poster
+        <small>Updated Jan 27, 2026</small>
+      </a>
+    </div>
+
+    <div class="mode-toggle" id="statusModeToggle">
+      <button type="button" class="mode-btn active" id="statusViewBtn">👀 View Only</button>
+      <button type="button" class="mode-btn resolve-mode" id="statusManageBtn">🛠️ Management</button>
+    </div>
+
+    <div class="system-status" id="systemStatus">
+      <div class="indicator"></div>
+      <span class="text">Checking system status...</span>
+    </div>
+
+    <!-- Machine Grid populated by JS -->
+    <div id="machineGrid">
+      <div class="loading-spinner"></div>
+    </div>
+    
+  </div>
+
+  <!-- Management Modal -->
+  <div class="modal-overlay" id="managementModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔧 Manage Issue</h3>
+        <button class="close-btn" id="closeManagementModalBtn" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalIssueDetails"></div>
+        
+        <div class="form-group modal-section">
+          <label>Update Status</label>
+          <div class="action-buttons">
+            <button class="btn-resolve" data-action="resolve" type="button">✅ Mark Resolved</button>
+            <button class="btn-escalate" data-action="escalate" type="button">🔧 Call Fowler</button>
+          </div>
+        </div>
+
+        <div id="resolveInputs" class="modal-toggle-group" style="display:none;">
+          <div class="form-group">
+            <label>Resolution Notes</label>
+            <textarea id="resolveNotes" rows="2" placeholder="What was done to fix it?"></textarea>
+          </div>
+          <button id="confirmResolveBtn" class="full-width" type="button">Confirm Resolution</button>
+        </div>
+
+        <div id="escalateInputs" class="modal-toggle-group" style="display:none;">
+          <div class="form-group">
+            <label>Fowler Ticket # (Optional)</label>
+            <input type="text" id="ticketNumber" placeholder="e.g. F-12345">
+          </div>
+          <button id="confirmEscalateBtn" class="btn-escalate full-width" type="button">Confirm Escalation</button>
+        </div>
+
+        <div id="fowlerCompleteInputs" class="modal-toggle-group" style="display:none;">
+          <div class="form-group">
+            <label>Fowler Resolution Notes</label>
+            <textarea id="fowlerNotes" rows="2" placeholder="What did Fowler fix?"></textarea>
+          </div>
+          <button id="confirmFowlerCompleteBtn" class="full-width" type="button">Complete Ticket</button>
+        </div>
+
+        <div class="form-group modal-section">
+          <label>Danger Zone</label>
+          <button class="danger full-width" id="deleteReportBtn" type="button">🗑️ Delete Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentication Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔐 Management Access</h3>
+        <button class="close-btn" id="closeAuthModalBtn" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">Enter management PIN to manage this issue.</p>
+        <div class="form-group">
+          <input type="password" id="authPin" placeholder="PIN" inputmode="numeric" pattern="[0-9]*">
+        </div>
+        <button id="verifyPinBtn" class="full-width" type="button">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/utils.js"></script>
+  <script src="/assets/status.js"></script>
+</body>
+</html>

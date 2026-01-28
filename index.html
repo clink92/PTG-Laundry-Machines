@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PTG Laundry Machine Issue Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#1f6a4a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="nav-links" id="navLinks">
+    <a href="status.html">📡 Status Page</a>
+    <a href="flyer.html">📄 About</a>
+  </div>
+
+  <div class="page">
+    <header>
+      <h1>🧺 Report Machine Issue</h1>
+      <p class="subtitle" id="subtitleText">
+        Let us know about a problem with this machine.
+      </p>
+    </header>
+
+    <div class="card note-card" id="qrOnlyNotice" style="display:none;">
+      <p>
+        <strong>Reporting is only available via QR code.</strong>
+        Scan the QR code on the machine to submit a report.
+        You can still check availability on the <a href="status.html">Status Page</a>.
+      </p>
+    </div>
+
+    <div class="machine-banner" id="machineBanner" style="display:none;">
+      <span class="icon">🔧</span>
+      <span id="machineLabel">Building A · Washer 1</span>
+    </div>
+
+    <!-- Mode toggle for management (only shows when from QR) -->
+    <div class="mode-toggle" id="modeToggle" style="display:none;">
+      <button type="button" class="mode-btn active" id="reportModeBtn" onclick="setMode('report')">
+        📝 Report
+      </button>
+      <button type="button" class="mode-btn reported-mode" id="reportedModeBtn" onclick="setMode('reported')">
+        📋 Reported
+      </button>
+      <button type="button" class="mode-btn resolve-mode" id="resolveModeBtn" onclick="setMode('resolve')">
+        ✅ Resolve
+      </button>
+    </div>
+
+    <!-- Reported issues panel (view/track Fowler) -->
+    <div class="open-issues" id="reportedIssuesPanel" style="display:none;">
+      <h3>📋 Reported Issues for This Machine</h3>
+      <div id="reportedIssuesList"></div>
+    </div>
+
+    <!-- Open issues panel (for resolve mode) -->
+    <div class="open-issues" id="openIssuesPanel" style="display:none;">
+      <h3>🚨 Open Issues for This Machine</h3>
+      <div id="openIssuesList"></div>
+    </div>
+
+    <form id="issueForm" novalidate>
+      <!-- Hidden when coming from QR code -->
+      <div id="machineFields">
+        <div class="field">
+          <label for="building">Building</label>
+          <select id="building" name="building" required>
+            <option value="">Select building</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="machine">Machine</label>
+          <input
+            type="text"
+            id="machine"
+            name="machine"
+            placeholder="e.g., Washer 1 or Dryer 2"
+            required
+          />
+        </div>
+      </div>
+      <input type="hidden" id="machineCode" name="machineCode" />
+
+      <div class="field">
+        <label for="reporterType">I am a:</label>
+        <select id="reporterType" name="reporterType" required>
+          <option value="">Select one</option>
+          <option value="shareholder">Shareholder</option>
+          <option value="management">Management</option>
+        </select>
+      </div>
+
+      <div class="field pin-field" id="pinField">
+        <div class="pin-container">
+          <div class="pin-label">🔐 Management PIN</div>
+          <div class="pin-input-wrapper">
+            <input type="tel" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="0" />
+            <input type="tel" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="1" />
+            <input type="tel" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="2" />
+            <input type="tel" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="3" />
+          </div>
+          <div class="pin-status hidden" id="pinStatus">Status</div>
+        </div>
+      </div>
+
+      <div class="field" id="machineStatusField" style="display:none;">
+        <label for="machineStatus">Is the machine usable?</label>
+        <select id="machineStatus" name="machineStatus">
+          <option value="down">🔴 No - Machine is DOWN</option>
+          <option value="operational">🟢 Yes - Still operational (logging issue only)</option>
+        </select>
+        <div class="hint">Select "Still operational" for minor issues or notes that don't require taking the machine offline.</div>
+      </div>
+
+      <div class="field">
+        <label for="issueType">What's the problem?</label>
+        <select id="issueType" name="issueType" required>
+          <option value="">Select an issue</option>
+          <option value="will_not_start">Will not start</option>
+          <option value="shuts_off_mid_cycle">Shuts off mid-cycle</option>
+          <option value="not_draining">Not draining</option>
+          <option value="leaking">Leaking</option>
+          <option value="door_wont_lock">Door will not lock</option>
+          <option value="vibration">Excessive vibration / banging</option>
+          <option value="electrical">Screen / electrical issue</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="description">Additional details (optional)</label>
+        <textarea
+          id="description"
+          name="description"
+          placeholder="Describe what happened..."
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label for="photo">Photo (optional)</label>
+        <input type="file" id="photo" name="photo" accept="image/*" capture="environment" />
+        <div class="hint">Take a photo of any error code or visible issue.</div>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Submit Report</button>
+      </div>
+
+      <div id="status" class="status" aria-live="polite"></div>
+    </form>
+  </div>
+  
+  <script src="/assets/utils.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "public": true,
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/qr-generator.html", "dest": "/qr-generator.html" },
+    { "src": "/dashboard.html", "dest": "/dashboard.html" },
+    { "src": "/flyer.html", "dest": "/flyer.html" },
+    { "src": "/status.html", "dest": "/status.html" },
+    { "src": "/status-poster.html", "dest": "/status-poster.html" },
+    { "src": "/status-poster-v2.html", "dest": "/status-poster-v2.html" },
+    { "src": "/print-qr-codes.html", "dest": "/print-qr-codes.html" },
+    { "src": "/feedback.html", "dest": "/feedback.html" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}
