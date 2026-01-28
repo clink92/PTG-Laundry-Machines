@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Status Page QR Code</title>
+  <title>Laundry Room - Machine Status</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <script>
     function loadQRCodeFallback() {
@@ -17,33 +17,33 @@
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    @page { 
-      size: letter; 
-      margin: 0; 
-    }
+    @page { size: letter; margin: 0; }
 
     :root {
-      --primary: #1a5f3c;
-      --primary-dark: #0d3d24;
-      --primary-light: #e8f5ee;
-      --accent: #2d8a5a;
-      --text: #1a1a1a;
-      --text-muted: #5a6a60;
-      --bg: #ffffff;
-      --border: #d0e0d8;
-    }
-
-    html, body {
-      width: 8.5in;
-      height: 11in;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-800: #166534;
+      --green-900: #14532d;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
     }
 
     body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      width: 8.5in;
+      height: 11in;
+      background: linear-gradient(160deg, var(--emerald-50) 0%, #ffffff 40%, var(--slate-50) 100%);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -55,43 +55,40 @@
       padding: 0.5in;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
-      position: relative;
     }
 
     /* Header */
     .header {
       text-align: center;
-      padding-bottom: 0.35in;
-      border-bottom: 3px solid var(--primary);
-      margin-bottom: 0.3in;
+      margin-bottom: 0.35in;
     }
 
     .header-icon {
       font-size: 2.8rem;
-      margin-bottom: 0.1in;
+      margin-bottom: 8px;
     }
 
     .header h1 {
       font-size: 2.6rem;
       font-weight: 900;
-      color: var(--primary-dark);
-      letter-spacing: -0.02em;
-      margin-bottom: 0.08in;
+      color: var(--green-800);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
     }
 
-    .header-subtitle {
+    .header .subtitle {
       font-size: 1.15rem;
-      color: var(--text-muted);
+      color: var(--slate-600);
+      margin-top: 8px;
       font-weight: 500;
     }
 
-    /* Main Content */
-    .main {
+    /* Main Content Grid */
+    .main-content {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.25in;
+      gap: 0.3in;
     }
 
     /* QR Section */
@@ -100,378 +97,313 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.25in;
     }
 
-    .qr-container {
-      background: #ffffff;
-      border: 6px solid var(--primary-dark);
+    .qr-wrapper {
+      background: #fff;
+      padding: 0.3in;
       border-radius: 24px;
-      padding: 0.35in;
-      box-shadow: 0 8px 32px rgba(26, 95, 60, 0.15);
+      box-shadow: 
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 20px 40px -4px rgba(22, 101, 52, 0.15),
+        0 0 0 1px rgba(22, 163, 74, 0.08);
+    }
+
+    .qr-frame {
+      background: #fff;
+      border: 6px solid var(--green-700);
+      border-radius: 20px;
+      padding: 0.2in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     #qr img, #qr canvas {
-      width: 4.8in !important;
-      height: 4.8in !important;
-      display: block;
+      width: 3.8in !important;
+      height: 3.8in !important;
     }
 
-    .scan-prompt {
+    .qr-label {
       text-align: center;
-    }
-
-    .scan-prompt h2 {
-      font-size: 1.9rem;
+      margin-top: 16px;
+      font-size: 1.5rem;
       font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 0.1in;
+      color: var(--slate-800);
     }
 
-    .scan-prompt p {
-      font-size: 1.1rem;
-      color: var(--text-muted);
+    .qr-sublabel {
+      text-align: center;
+      font-size: 1rem;
+      color: var(--slate-600);
+      margin-top: 4px;
     }
 
-    /* How-to Steps */
-    .steps {
-      display: flex;
-      justify-content: center;
-      gap: 0.4in;
-      padding: 0.2in 0;
+    /* Instructions Section */
+    .instructions-section {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
     }
 
     .step {
-      display: flex;
-      align-items: center;
-      gap: 0.12in;
+      background: linear-gradient(135deg, var(--emerald-100) 0%, var(--emerald-50) 100%);
+      border: 2px solid var(--green-600);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
     }
 
     .step-number {
-      width: 36px;
-      height: 36px;
-      background: var(--primary);
-      color: white;
+      width: 44px;
+      height: 44px;
+      background: var(--green-700);
+      color: #fff;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 1.3rem;
       font-weight: 800;
-      font-size: 1.1rem;
+      margin: 0 auto 12px;
+    }
+
+    .step-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
     }
 
     .step-text {
-      font-weight: 600;
       font-size: 1.05rem;
-      color: var(--text);
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .step-hint {
+      font-size: 0.85rem;
+      color: var(--slate-600);
+      margin-top: 4px;
     }
 
     /* Info Cards */
-    .info-row {
+    .info-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.2in;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
     }
 
     .info-card {
-      background: var(--primary-light);
-      border: 2px solid var(--border);
+      background: #fff;
+      border: 1px solid var(--slate-200);
       border-radius: 16px;
-      padding: 0.2in;
-      text-align: center;
-    }
-
-    .info-card-icon {
-      font-size: 1.8rem;
-      margin-bottom: 0.08in;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .info-card h3 {
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 0.04in;
+      color: var(--green-700);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card ul {
+      list-style: none;
+      font-size: 0.92rem;
+      color: var(--slate-700);
+      line-height: 1.6;
+    }
+
+    .info-card li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .info-card li::before {
+      content: "✓";
+      color: var(--green-600);
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .info-card p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      line-height: 1.35;
+      font-size: 0.92rem;
+      color: var(--slate-700);
+      line-height: 1.5;
+    }
+
+    /* Alert Box */
+    .alert-box {
+      background: linear-gradient(135deg, #fef3c7 0%, #fefce8 100%);
+      border: 2px solid var(--amber-500);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .alert-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .alert-text {
+      font-size: 0.95rem;
+      color: var(--slate-800);
+      line-height: 1.45;
+    }
+
+    .alert-text strong {
+      color: var(--amber-600);
     }
 
     /* URL Display */
-    .url-display {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-      color: white;
-      border-radius: 14px;
-      padding: 0.18in 0.25in;
+    .url-bar {
+      background: var(--slate-800);
+      border-radius: 12px;
+      padding: 14px 20px;
       text-align: center;
-      margin-top: 0.15in;
+      margin-top: 12px;
     }
 
-    .url-label {
-      font-size: 0.8rem;
+    .url-bar-label {
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      opacity: 0.85;
-      margin-bottom: 0.04in;
+      letter-spacing: 0.1em;
+      color: var(--slate-200);
+      margin-bottom: 4px;
     }
 
-    .url-text {
-      font-size: 1.1rem;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .url-bar-text {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.95rem;
+      color: #fff;
       word-break: break-all;
     }
 
     /* Footer */
     .footer {
       margin-top: auto;
-      padding-top: 0.2in;
-      border-top: 2px solid var(--border);
+      padding-top: 0.25in;
+      border-top: 2px solid var(--slate-200);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .footer-left {
-      display: flex;
-      align-items: center;
-      gap: 0.15in;
+      font-size: 0.85rem;
+      color: var(--slate-600);
     }
 
     .footer-badge {
-      background: var(--primary);
-      color: white;
-      padding: 0.08in 0.15in;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-
-    .footer-text {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .footer-right {
-      text-align: right;
-    }
-
-    .footer-tip {
-      font-size: 0.9rem;
-      color: var(--primary-dark);
-      font-weight: 600;
-    }
-
-    .footer-note {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 0.02in;
-    }
-
-    /* Decorative corners */
-    .corner {
-      position: absolute;
-      width: 60px;
-      height: 60px;
-      border: 4px solid var(--primary);
-      opacity: 0.3;
-    }
-
-    .corner-tl { top: 0.25in; left: 0.25in; border-right: none; border-bottom: none; border-radius: 12px 0 0 0; }
-    .corner-tr { top: 0.25in; right: 0.25in; border-left: none; border-bottom: none; border-radius: 0 12px 0 0; }
-    .corner-bl { bottom: 0.25in; left: 0.25in; border-right: none; border-top: none; border-radius: 0 0 0 12px; }
-    .corner-br { bottom: 0.25in; right: 0.25in; border-left: none; border-top: none; border-radius: 0 0 12px 0; }
-
-    @media print {
-      html, body {
-        width: 8.5in;
-        height: 11in;
-      }
-      .page {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-    }
-
-    /* Screen preview styling */
-    @media screen {
-      body {
-        background: #e5e5e5;
-        padding: 20px;
-        min-height: 100vh;
-        height: auto;
-      }
-      .page {
-        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        margin: auto;
-      }
-    }
-
-    /* Navigation - screen only */
-    .nav-links {
-      text-align: center;
-      margin: 0 auto 20px;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px 12px;
-      max-width: 8.5in;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(31, 106, 74, 0.14);
-      border-radius: 18px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-
-    .nav-links a {
-      color: var(--primary-dark);
-      text-decoration: none;
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border-radius: 999px;
-      transition: background 160ms ease, color 160ms ease;
-    }
-
-    .nav-links a:hover {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-    }
-
-    .nav-links a.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--green-600) 0%, var(--green-700) 100%);
       color: #fff;
-    }
-
-    .print-actions {
-      text-align: center;
-      margin: 20px auto 0;
-      max-width: 8.5in;
-    }
-
-    .print-actions button {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: white;
-      border: none;
-      padding: 12px 28px;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(26, 95, 60, 0.3);
-      transition: transform 150ms ease, box-shadow 150ms ease;
-    }
-
-    .print-actions button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(26, 95, 60, 0.4);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     @media print {
-      .nav-links,
-      .print-actions {
-        display: none !important;
+      body { 
+        background: linear-gradient(160deg, var(--emerald-50) 0%, #ffffff 40%, var(--slate-50) 100%);
       }
     }
   </style>
 </head>
 <body>
-  <!-- Navigation - hidden when printing -->
-  <nav class="nav-links">
-    <a href="qr-generator.html">🖨️ QR Generator</a>
-    <a href="dashboard.html">📊 Dashboard</a>
-    <a href="status.html">📡 Status Page</a>
-    <a href="flyer.html">📄 About</a>
-  </nav>
-
   <div class="page">
-    <!-- Decorative corners -->
-    <div class="corner corner-tl"></div>
-    <div class="corner corner-tr"></div>
-    <div class="corner corner-bl"></div>
-    <div class="corner corner-br"></div>
-
-    <!-- Header -->
     <header class="header">
       <div class="header-icon">🧺</div>
-      <h1>Laundry Machine Status</h1>
-      <p class="header-subtitle">Check availability before heading to the laundry room</p>
+      <h1>Laundry Room<br>Machine Status</h1>
+      <p class="subtitle">Check which machines are available before heading down</p>
     </header>
 
-    <!-- Main Content -->
-    <main class="main">
+    <main class="main-content">
       <!-- QR Code Section -->
       <section class="qr-section">
-        <div class="qr-container">
-          <div id="qr"></div>
-        </div>
-        
-        <div class="scan-prompt">
-          <h2>Scan with Your Phone</h2>
-          <p>Point your camera at the QR code to check machine status</p>
-        </div>
-
-        <!-- Steps -->
-        <div class="steps">
-          <div class="step">
-            <div class="step-number">1</div>
-            <span class="step-text">Open Camera</span>
+        <div class="qr-wrapper">
+          <div class="qr-frame">
+            <div id="qr"></div>
           </div>
-          <div class="step">
-            <div class="step-number">2</div>
-            <span class="step-text">Scan Code</span>
-          </div>
-          <div class="step">
-            <div class="step-number">3</div>
-            <span class="step-text">Tap the Link</span>
-          </div>
+          <div class="qr-label">Scan with Your Phone</div>
+          <div class="qr-sublabel">Works with iPhone & Android cameras</div>
         </div>
       </section>
 
-      <!-- Info Cards -->
-      <section class="info-row">
-        <div class="info-card">
-          <div class="info-card-icon">📊</div>
-          <h3>Live Status</h3>
-          <p>See which machines are available or currently down</p>
+      <!-- Step-by-Step Instructions -->
+      <section class="instructions-section">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-icon">📷</div>
+          <div class="step-text">Open Camera</div>
+          <div class="step-hint">No app needed</div>
         </div>
-        <div class="info-card">
-          <div class="info-card-icon">📱</div>
-          <h3>No App Needed</h3>
-          <p>Works instantly in your phone's web browser</p>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-icon">📱</div>
+          <div class="step-text">Point at QR</div>
+          <div class="step-hint">Hold steady</div>
         </div>
-        <div class="info-card">
-          <div class="info-card-icon">🔔</div>
-          <h3>Report Issues</h3>
-          <p>Use the QR code on each machine to report problems</p>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-icon">👆</div>
+          <div class="step-text">Tap the Link</div>
+          <div class="step-hint">See live status</div>
         </div>
       </section>
 
-      <!-- URL Display -->
-      <div class="url-display">
-        <div class="url-label">Or visit directly</div>
-        <div class="url-text" id="statusUrl"></div>
+      <!-- Info Grid -->
+      <section class="info-grid">
+        <div class="info-card">
+          <h3>📊 What You'll See</h3>
+          <ul>
+            <li>All washers & dryers by building</li>
+            <li>Green = Working, Red = Down</li>
+            <li>When issues were reported</li>
+            <li>Live updates from residents</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3>🔧 Found a Problem?</h3>
+          <p>Each machine has its own QR sticker. Scan that sticker to report an issue directly to management — it only takes 30 seconds.</p>
+          <p style="margin-top: 10px; font-weight: 600; color: var(--green-700);">Your reports help everyone!</p>
+        </div>
+      </section>
+
+      <!-- Alert -->
+      <div class="alert-box">
+        <div class="alert-icon">💡</div>
+        <div class="alert-text">
+          <strong>Tip:</strong> Bookmark the status page on your phone for instant access. This poster QR is for checking status only — use the machine stickers to report issues.
+        </div>
+      </div>
+
+      <!-- URL Bar -->
+      <div class="url-bar">
+        <div class="url-bar-label">Or visit directly</div>
+        <div class="url-bar-text" id="statusUrl"></div>
       </div>
     </main>
 
-    <!-- Footer -->
     <footer class="footer">
       <div class="footer-left">
-        <span class="footer-badge">PTG Laundry</span>
-        <span class="footer-text">Keeping our laundry rooms running smoothly</span>
+        Updated January 2026 · PTG Property Management
       </div>
-      <div class="footer-right">
-        <div class="footer-tip">💡 Bookmark the page for quick access!</div>
-        <div class="footer-note">Updated January 2026</div>
+      <div class="footer-badge">
+        <span>📱</span> Save time, check first!
       </div>
     </footer>
-  </div>
-
-  <!-- Print button - hidden when printing -->
-  <div class="print-actions">
-    <button onclick="window.print()">🖨️ Print This Poster</button>
   </div>
 
   <script>
@@ -479,32 +411,16 @@
     document.getElementById('statusUrl').textContent = statusUrl;
 
     function renderQR() {
-      if (typeof QRCode === 'undefined') {
-        setTimeout(renderQR, 100);
-        return;
-      }
-      
-      const qrContainer = document.getElementById('qr');
-      qrContainer.innerHTML = '';
-      
-      new QRCode(qrContainer, {
+      if (typeof QRCode === 'undefined') return;
+      new QRCode(document.getElementById('qr'), {
         text: statusUrl,
-        width: 460,
-        height: 460,
-        colorDark: '#000000',
+        width: 380,
+        height: 380,
+        colorDark: '#15803d',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
-      
-      // Auto-print after a short delay
-      setTimeout(() => {
-        if (window.location.search.includes('autoprint=true') || !window.location.search.includes('noprint')) {
-          // Only auto-print if opened directly (not embedded)
-          if (window.opener || window.location.search.includes('print=true')) {
-            window.print();
-          }
-        }
-      }, 600);
+      setTimeout(() => window.print(), 500);
     }
 
     if (document.readyState === 'loading') {
