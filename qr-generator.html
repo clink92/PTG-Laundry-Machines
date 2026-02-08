@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>PTG Laundry - QR Code Generator</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1f6a4a" />
   <script>
@@ -15,30 +15,30 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" onerror="loadQRCodeFallback()"></script>
   <style>
-    @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+    @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@500;600;700&display=swap");
 
     :root {
-      --blue: #1f6a4a;
-      --blue-strong: #144d35;
-      --blue-soft: #dff3e7;
-      --green: #1f8a54;
+      --blue: #2f7444;
+      --blue-strong: #1f5632;
+      --blue-soft: #e4f3e3;
+      --green: #2f8c51;
       --red: #b42318;
-      --orange: #c77a2f;
-      --gray-100: #f6fbf8;
-      --gray-200: #e2ede6;
-      --gray-300: #cddbd3;
-      --gray-500: #5f6f66;
-      --gray-600: #4a5e54;
-      --gray-700: #32463b;
-      --ink: #0f1f17;
+      --orange: #ab7038;
+      --gray-100: #f6faf3;
+      --gray-200: #deeadf;
+      --gray-300: #c8d9cb;
+      --gray-500: #5c6f61;
+      --gray-600: #465c4f;
+      --gray-700: #2f4639;
+      --ink: #102217;
       --surface: #ffffff;
-      --surface-2: #eef6f1;
-      --border: #d5e4dc;
-      --shadow-soft: 0 10px 30px rgba(16, 48, 29, 0.1);
-      --shadow: 0 22px 55px rgba(16, 48, 29, 0.16);
-      --radius: 16px;
+      --surface-2: #edf5eb;
+      --border: #d4e5d6;
+      --shadow-soft: 0 10px 28px rgba(20, 59, 31, 0.1);
+      --shadow: 0 24px 62px rgba(20, 59, 31, 0.17);
+      --radius: 18px;
       --font-body: "DM Sans", "Segoe UI", sans-serif;
-      --font-display: "Space Grotesk", "DM Sans", "Segoe UI", sans-serif;
+      --font-display: "Fraunces", "Space Grotesk", "DM Sans", "Segoe UI", sans-serif;
     }
 
     * {
@@ -51,31 +51,83 @@
     body {
       font-family: var(--font-body);
       background:
-        radial-gradient(700px circle at 8% 0%, rgba(31, 106, 74, 0.18), transparent 60%),
-        radial-gradient(520px circle at 92% 10%, rgba(201, 166, 82, 0.18), transparent 55%),
-        radial-gradient(520px circle at 50% 85%, rgba(31, 138, 84, 0.16), transparent 60%),
-        linear-gradient(180deg, #f6fbf8 0%, #f4f8f6 55%, #f8faf9 100%);
+        radial-gradient(760px circle at 7% 0%, rgba(71, 127, 77, 0.18), transparent 58%),
+        radial-gradient(520px circle at 95% 15%, rgba(171, 112, 56, 0.14), transparent 56%),
+        radial-gradient(520px circle at 50% 82%, rgba(75, 134, 84, 0.14), transparent 62%),
+        repeating-linear-gradient(135deg, rgba(53, 101, 60, 0.04) 0px, rgba(53, 101, 60, 0.04) 2px, transparent 2px, transparent 12px),
+        linear-gradient(180deg, #f8fcf5 0%, #eff7ec 58%, #f8fcf6 100%);
       padding: 15px;
       -webkit-font-smoothing: antialiased;
       color: var(--ink);
       line-height: 1.55;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .no-print {
+      position: relative;
       max-width: 700px;
       margin: 0 auto 20px;
       padding: 16px;
-      background: rgba(255, 255, 255, 0.96);
+      background:
+        radial-gradient(250px circle at 100% -15%, rgba(74, 132, 78, 0.18), transparent 62%),
+        radial-gradient(220px circle at -10% 108%, rgba(171, 112, 56, 0.08), transparent 70%),
+        rgba(255, 255, 255, 0.97);
       border-radius: var(--radius);
-      border: 1px solid var(--gray-200);
+      border: 1px solid rgba(47, 116, 68, 0.16);
       box-shadow: var(--shadow);
     }
 
-    .no-print h1 {
+    .no-print::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      pointer-events: none;
+    }
+
+    .main-panel {
+      padding-top: 18px;
+    }
+
+    .generator-header {
+      margin-bottom: 14px;
+    }
+
+    .generator-kicker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(47, 116, 68, 0.28);
+      background: rgba(237, 245, 235, 0.92);
+      color: var(--blue-strong);
       font-family: var(--font-display);
-      font-size: 1.4rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       margin-bottom: 10px;
+    }
+
+    .generator-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 3.5vw, 2rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: #1d452b;
+      text-wrap: balance;
+      margin-bottom: 8px;
+    }
+
+    .no-print .generator-subtitle {
+      color: var(--gray-600);
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+      line-height: 1.45;
     }
 
     .no-print p {
@@ -215,6 +267,14 @@
     }
 
     @media (max-width: 500px) {
+      .main-panel {
+        padding-top: 16px;
+      }
+
+      .generator-title {
+        font-size: 1.32rem;
+      }
+
       .button-row {
         flex-direction: column;
       }
@@ -300,41 +360,77 @@
     .nav-links {
       text-align: center;
       margin: 16px auto 18px;
-      padding: 8px 12px;
+      padding: 10px 12px 9px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      align-items: center;
       justify-content: center;
       gap: 6px 10px;
       max-width: 980px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      border-radius: 18px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      background:
+        radial-gradient(300px circle at -5% -90%, rgba(73, 137, 80, 0.24), transparent 75%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 246, 233, 0.92) 100%);
+      border: 1px solid rgba(47, 116, 68, 0.2);
+      border-radius: 22px;
       box-shadow: var(--shadow-soft);
       backdrop-filter: blur(10px);
     }
 
     .nav-links a {
-      color: var(--blue);
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      line-height: 1.05;
+      white-space: nowrap;
+      color: var(--blue-strong);
       text-decoration: none;
-      padding: 8px 12px;
+      padding: 0 14px;
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
       border-radius: 999px;
-      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(47, 116, 68, 0.18);
+      box-shadow: 0 4px 10px rgba(20, 59, 31, 0.08);
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .nav-links a .nav-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.1em;
+      line-height: 1;
+      font-size: 0.98em;
+      transform: translateY(-0.5px);
+    }
+
+    .nav-links a .nav-text {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
     }
 
     .nav-links a:hover, .nav-links a:active {
       text-decoration: none;
       background: var(--blue-soft);
       color: var(--blue-strong);
+      border-color: rgba(47, 116, 68, 0.28);
+      box-shadow: 0 6px 12px rgba(20, 59, 31, 0.1);
       transform: translateY(-1px);
     }
 
     .nav-links a.active {
-      background: var(--blue);
+      background: linear-gradient(135deg, #356f43 0%, #1f5632 100%);
       color: #fff;
       text-decoration: none;
-      box-shadow: 0 6px 16px rgba(31, 106, 74, 0.25);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 10px rgba(20, 59, 31, 0.08);
     }
 
     .protected-overlay {
@@ -358,6 +454,95 @@
       box-shadow: 0 24px 60px rgba(16, 48, 29, 0.2);
       padding: 22px;
       text-align: left;
+      position: relative;
+    }
+
+    .protected-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .protected-card .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      color: var(--gray-600);
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      box-shadow: none;
+    }
+
+    .protected-card .close-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+      transform: none;
+    }
+
+    .protected-card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .protected-card-actions button {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-strong) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(31, 106, 74, 0.28);
+      transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+      touch-action: manipulation;
+    }
+
+    .protected-card-actions button:hover {
+      filter: brightness(1.02);
+      transform: translateY(-1px);
+    }
+
+    .protected-card-actions button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(31, 106, 74, 0.2);
+    }
+
+    .protected-card-actions .secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--gray-200);
+      box-shadow: none;
+    }
+
+    .protected-card input[type="password"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--gray-300);
+      outline: none;
+      background: #ffffff;
+      color: var(--ink);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .protected-card input[type="password"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(31, 106, 74, 0.15);
     }
 
     .protected-card h2 {
@@ -387,10 +572,56 @@
       color: var(--green);
     }
 
-    .status-link {
-      color: var(--blue);
-      word-break: break-all;
-      font-weight: 600;
+    .status-poster-section {
+      margin-top: 20px;
+    }
+
+    .status-poster-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .status-poster-copy {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .status-poster-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .status-poster-copy p {
+      margin: 0 0 8px 0;
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .status-poster-note {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+
+    .status-poster-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      .status-poster-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
     }
 
     /* QR Preview Modal */
@@ -695,26 +926,35 @@
 <body>
   <div class="protected-overlay" id="managementGate">
     <div class="protected-card">
-      <h2>🔐 Management Access</h2>
+      <div class="protected-card-header">
+        <h2>🔐 Management Access</h2>
+        <button class="close-btn" type="button" id="managementCloseBtn" aria-label="Close">×</button>
+      </div>
       <p>Enter the management PIN to access the QR generator.</p>
-      <div class="form-group">
+      <div class="field">
         <input type="password" id="managementPin" placeholder="PIN" inputmode="numeric" pattern="[0-9]*">
       </div>
-      <button type="button" id="managementPinBtn">Unlock QR Generator</button>
+      <div class="protected-card-actions">
+        <button type="button" id="managementPinBtn">Unlock QR Generator</button>
+        <button type="button" class="secondary" id="managementExitBtn">Exit</button>
+      </div>
       <div class="status" id="managementPinStatus" aria-live="polite"></div>
     </div>
   </div>
 
   <div class="nav-links">
-    <a href="qr-generator.html" class="active">🖨️ QR Generator</a>
-    <a href="dashboard.html">📊 Dashboard</a>
-    <a href="status.html">📡 Status Page</a>
-    <a href="flyer.html">📄 About</a>
+    <a href="qr-generator.html" class="active"><span class="nav-icon" aria-hidden="true">🖨️</span><span class="nav-text">QR Generator</span></a>
+    <a href="dashboard.html"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-text">Dashboard</span></a>
+    <a href="status.html"><span class="nav-icon" aria-hidden="true">📡</span><span class="nav-text">Status Page</span></a>
+    <a href="flyer.html"><span class="nav-icon" aria-hidden="true">📄</span><span class="nav-text">About</span></a>
   </div>
 
-  <div class="no-print">
-    <h1>🖨️ PTG Laundry Machine QR Code Generator</h1>
-    <p>Generate up to 4 printable QR codes at a time. Select building and type, numbers auto-increment. Print and cut.</p>
+  <div class="no-print main-panel">
+    <div class="generator-header">
+      <div class="generator-kicker">Park Terrace Gardens Cooperative</div>
+      <h1 class="generator-title">🖨️ Laundry QR Code Generator</h1>
+      <p class="generator-subtitle">Generate up to 4 printable QR codes at a time. Select building and type, numbers auto-increment for quick setup.</p>
+    </div>
     
     <div class="machine-entries">
       <div class="machine-entry" data-index="0">
@@ -880,21 +1120,18 @@
     <div id="qrLog" style="max-height: 300px; overflow-y: auto;"></div>
   </div>
 
-  <!-- Status Page QR Code Section -->
-  <div class="no-print" style="margin-top: 20px;">
-    <h2 style="font-size: 1.2rem; margin-bottom: 15px;">📡 Public Status Page QR Code</h2>
-    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">Post this QR code in laundry rooms so residents can check machine status without reporting.</p>
-    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
-      <div id="statusPageQR" style="width: 150px; height: 150px; border: 2px solid #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: white;"></div>
-      <div>
-        <p style="margin: 0 0 10px 0;"><strong>Status Page URL:</strong></p>
-        <a href="/status.html" target="_blank" id="statusPageUrl" class="status-link"></a>
-        <p style="margin: 12px 0 8px 0;"><strong>Print‑Ready Poster:</strong></p>
-        <a href="/status-poster-v2.html" target="_blank" id="statusPosterUrl" class="status-link"></a>
-        <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="print-btn compact-btn" id="printStatusQRBtn" type="button">🖨️ Print Poster</button>
-          <button class="secondary-btn compact-btn" id="openStatusPosterBtn" type="button">🔗 Open Poster</button>
-        </div>
+  <!-- Status Page Poster Section -->
+  <div class="no-print status-poster-section">
+    <h2 style="font-size: 1.2rem; margin-bottom: 15px;">📡 Public Status Page Poster</h2>
+    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">Print this poster for laundry rooms so residents know how to check machine availability.</p>
+    <div class="status-poster-card">
+      <div class="status-poster-copy">
+        <div class="status-poster-title">🖼️ Clean, print-ready poster</div>
+        <p>Explains what the status page is and how to read the availability indicators. No QR code or URL is shown on the poster.</p>
+        <div class="status-poster-note">Tip: Print in color so the Available/Down indicators stand out.</div>
+      </div>
+      <div class="status-poster-actions">
+        <button class="print-btn compact-btn" id="printStatusQRBtn" type="button">🖨️ Print Poster</button>
       </div>
     </div>
   </div>
@@ -944,7 +1181,7 @@
     }
 
     function buildReportUrl(building, machine, machineCode) {
-      const url = new URL(`${BASE_URL}/`);
+      const url = new URL(`${BASE_URL}/report`);
       url.searchParams.set("building", building);
       url.searchParams.set("machine", machine);
       if (machineCode) {
@@ -1519,40 +1756,6 @@
       }
     }
 
-    // Generate Status Page QR Code
-    function generateStatusPageQR() {
-      const statusUrl = `${BASE_URL}/status.html`;
-      const posterUrl = `${BASE_URL}/status-poster-v2.html`;
-      const container = document.getElementById('statusPageQR');
-      const urlDisplay = document.getElementById('statusPageUrl');
-      const posterDisplay = document.getElementById('statusPosterUrl');
-      
-      container.innerHTML = '';
-      urlDisplay.textContent = statusUrl;
-      urlDisplay.href = '/status.html';
-      if (posterDisplay) {
-        posterDisplay.textContent = posterUrl;
-        posterDisplay.href = '/status-poster-v2.html';
-      }
-
-      if (typeof QRCode === "undefined") {
-        if (typeof loadQRCodeFallback === "function") {
-          loadQRCodeFallback();
-        }
-        container.innerHTML = '<div style="color:#c62828;font-size:0.85rem;text-align:center;">QR library failed to load.</div>';
-        return;
-      }
-      
-      new QRCode(container, {
-        text: statusUrl,
-        width: 140,
-        height: 140,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    }
-
     // Print Status Page QR
     function printStatusQR() {
       window.open(`${BASE_URL}/status-poster-v2.html?print=true`, '_blank');
@@ -1563,16 +1766,11 @@
       updateNumbers();
       fetchQRLog();
       fetchReports(); // Fetch reports for machine status and changelog
-      generateStatusPageQR(); // Generate the status page QR code
-      
       // Set up event listeners for static elements
       document.getElementById('generateQRsBtn').addEventListener('click', generateQRs);
       document.getElementById('printBtn').addEventListener('click', () => window.print());
       document.getElementById('clearPreviewBtn').addEventListener('click', clearGeneratedQRs);
       document.getElementById('printStatusQRBtn').addEventListener('click', printStatusQR);
-      document.getElementById('openStatusPosterBtn').addEventListener('click', () => {
-        window.open(`${BASE_URL}/status-poster-v2.html`, '_blank');
-      });
       document.getElementById('changelogBuilding').addEventListener('change', renderChangelog);
       document.getElementById('changelogStatus').addEventListener('change', renderChangelog);
       
@@ -1615,6 +1813,8 @@
       const pinInput = document.getElementById('managementPin');
       const statusEl = document.getElementById('managementPinStatus');
       const unlockBtn = document.getElementById('managementPinBtn');
+      const closeBtn = document.getElementById('managementCloseBtn');
+      const exitBtn = document.getElementById('managementExitBtn');
       const storageKey = 'ptg_management_verified';
 
       function setStatus(message, type) {
@@ -1653,6 +1853,12 @@
       }
 
       unlockBtn.addEventListener('click', verifyPin);
+      closeBtn.addEventListener('click', () => {
+        window.location.href = 'status.html';
+      });
+      exitBtn.addEventListener('click', () => {
+        window.location.href = 'status.html';
+      });
       pinInput.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
           event.preventDefault();

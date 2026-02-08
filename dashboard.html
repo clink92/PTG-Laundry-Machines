@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>PTG Laundry - Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1f6a4a" />
   <link rel="manifest" href="/manifest.json" />
@@ -12,22 +12,29 @@
 <body>
   <div class="protected-overlay" id="managementGate">
     <div class="protected-card">
-      <h2>🔐 Management Access</h2>
+      <div class="protected-card-header">
+        <h2>🔐 Management Access</h2>
+        <button class="close-btn" type="button" id="managementCloseBtn" aria-label="Close">×</button>
+      </div>
       <p>Enter the management PIN to access the dashboard.</p>
       <div class="field">
         <input type="password" id="managementPin" placeholder="PIN" inputmode="numeric" pattern="[0-9]*">
       </div>
-      <button type="button" id="managementPinBtn">Unlock Dashboard</button>
+      <div class="protected-card-actions">
+        <button type="button" id="managementPinBtn">Unlock Dashboard</button>
+        <button type="button" class="secondary" id="managementExitBtn">Exit</button>
+      </div>
       <div class="status" id="managementPinStatus" aria-live="polite"></div>
     </div>
   </div>
 
   <div class="nav-links">
-    <a href="qr-generator.html">🖨️ QR Generator</a>
-    <a href="dashboard.html" class="active">📊 Dashboard</a>
-    <a href="status.html">📡 Status Page</a>
-    <a href="flyer.html">📄 About</a>
+    <a href="qr-generator.html"><span class="nav-icon" aria-hidden="true">🖨️</span><span class="nav-text">QR Generator</span></a>
+    <a href="dashboard.html" class="active"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-text">Dashboard</span></a>
+    <a href="status.html"><span class="nav-icon" aria-hidden="true">📡</span><span class="nav-text">Status Page</span></a>
+    <a href="flyer.html"><span class="nav-icon" aria-hidden="true">📄</span><span class="nav-text">About</span></a>
   </div>
+  <div class="coop-title"><span>Park Terrace Gardens Cooperative</span></div>
 
   <div class="container">
     <header>
@@ -35,7 +42,7 @@
         <h1>📊 Issue Trends & Metrics</h1>
         <button class="refresh-btn" id="refreshBtn" type="button">🔄 Refresh</button>
       </div>
-      <p>Overview of laundry machine issues reported across all buildings</p>
+      <p>Overview of laundry machine issues reported across Park Terrace Gardens</p>
     </header>
 
     <div class="filter-bar">
@@ -52,6 +59,28 @@
       <h2><span class="sparkle">✨</span> AI Analysis</h2>
       <div class="ai-content" id="aiContent">
         <p>Analyzing reports...</p>
+      </div>
+      <div class="ai-chat" id="aiChat">
+        <div class="ai-chat-header">
+          <div>
+            <h3>Talk to the data</h3>
+            <p>Ask about issue trends, downtime, buildings, or Fowler activity.</p>
+          </div>
+          <div class="ai-chat-scope" id="aiChatScope">Scope: All reports</div>
+        </div>
+        <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite"></div>
+        <div class="ai-chat-prompts" id="aiChatPrompts">
+          <button type="button" class="ai-chip" data-prompt="How many open issues are there?">Open issues</button>
+          <button type="button" class="ai-chip" data-prompt="Which building has the most issues?">Top building</button>
+          <button type="button" class="ai-chip" data-prompt="What is the most common issue type?">Top issue</button>
+          <button type="button" class="ai-chip" data-prompt="Any Fowler escalations pending?">Fowler status</button>
+          <button type="button" class="ai-chip" data-prompt="Show the most recent reports.">Recent reports</button>
+        </div>
+        <form class="ai-chat-input" id="aiChatForm">
+          <input type="text" id="aiChatInput" placeholder="Ask a question about the reports..." autocomplete="off" aria-label="Ask about report data" />
+          <button type="submit" id="aiChatSend">Ask</button>
+        </form>
+        <div class="ai-chat-footnote">Answers use the current filter and report data.</div>
       </div>
     </div>
 
@@ -164,6 +193,8 @@
       const pinInput = document.getElementById('managementPin');
       const statusEl = document.getElementById('managementPinStatus');
       const unlockBtn = document.getElementById('managementPinBtn');
+      const closeBtn = document.getElementById('managementCloseBtn');
+      const exitBtn = document.getElementById('managementExitBtn');
       const storageKey = 'ptg_management_verified';
 
       function setStatus(message, type) {
@@ -202,6 +233,12 @@
       }
 
       unlockBtn.addEventListener('click', verifyPin);
+      closeBtn.addEventListener('click', () => {
+        window.location.href = 'status.html';
+      });
+      exitBtn.addEventListener('click', () => {
+        window.location.href = 'status.html';
+      });
       pinInput.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
           event.preventDefault();

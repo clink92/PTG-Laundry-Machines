@@ -4,8 +4,13 @@
 const REPORTS_KEY = 'laundry_reports';
 import { kv } from '@vercel/kv';
 
-const HAS_KV = process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN;
-const MANAGEMENT_PIN = process.env.MANAGEMENT_PIN || '5678';
+const HAS_KV = Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN);
+const MANAGEMENT_PIN = (process.env.MANAGEMENT_PIN || '').trim();
+const HAS_MANAGEMENT_PIN = MANAGEMENT_PIN.length > 0;
+const DUPLICATE_REPORT_WINDOW_MINUTES = (() => {
+  const configured = Number.parseInt(process.env.DUPLICATE_REPORT_WINDOW_MINUTES || '120', 10);
+  return Number.isFinite(configured) && configured > 0 ? configured : 120;
+})();
 
 async function kvGet(key) {
   if (!HAS_KV) return null;
@@ -32,6 +37,47 @@ async function kvSet(key, value) {
 // In-memory fallback - will persist across warm function invocations
 // but will reset on cold starts (when Upstash is not configured)
 let memoryStore = [];
+
+function normalizeString(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function getDuplicateWindowLabel() {
+  if (DUPLICATE_REPORT_WINDOW_MINUTES % 60 === 0) {
+    const hours = DUPLICATE_REPORT_WINDOW_MINUTES / 60;
+    return `${hours} hour${hours === 1 ? '' : 's'}`;
+  }
+  return `${DUPLICATE_REPORT_WINDOW_MINUTES} minutes`;
+}
+
+function isManagementPinValid(pin) {
+  return typeof pin === 'string' && pin === MANAGEMENT_PIN;
+}
+
+function requireManagementPinConfigured(res) {
+  if (HAS_MANAGEMENT_PIN) return true;
+  res.status(503).json({ success: false, error: 'Management PIN is not configured on the server' });
+  return false;
+}
+
+function isDuplicateOpenReport(existing, incoming, nowMs) {
+  if (!existing || existing.resolvedAt) return false;
+
+  const existingBuilding = normalizeString(existing.building).toUpperCase();
+  const existingMachine = normalizeString(existing.machine).toLowerCase();
+  const existingIssueType = normalizeString(existing.issueType);
+  const existingReportedAt = Date.parse(existing.reportedAt || '');
+  if (Number.isNaN(existingReportedAt)) return false;
+
+  const withinWindow = nowMs - existingReportedAt <= DUPLICATE_REPORT_WINDOW_MINUTES * 60 * 1000;
+  if (!withinWindow || existingReportedAt > nowMs) return false;
+
+  return (
+    existingBuilding === incoming.building &&
+    existingMachine === incoming.machine.toLowerCase() &&
+    existingIssueType === incoming.issueType
+  );
+}
 
 export default async function handler(req, res) {
   // Enable CORS
@@ -61,9 +107,18 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       // Add a new report
-      const report = req.body;
+      const report = req.body && typeof req.body === 'object' ? { ...req.body } : null;
       
-      if (!report || !report.building || !report.machine || !report.issueType) {
+      if (!report) {
+        return res.status(400).json({ success: false, error: 'Invalid payload' });
+      }
+
+      report.building = normalizeString(report.building).toUpperCase();
+      report.machine = normalizeString(report.machine);
+      report.issueType = normalizeString(report.issueType);
+      report.description = normalizeString(report.description);
+
+      if (!report.building || !report.machine || !report.issueType) {
         return res.status(400).json({ success: false, error: 'Missing required fields' });
       }
 
@@ -72,7 +127,10 @@ export default async function handler(req, res) {
 
       // Security check for management reports
       if (reporterType === 'management') {
-        if (report.pin !== MANAGEMENT_PIN) {
+        if (!requireManagementPinConfigured(res)) {
+          return;
+        }
+        if (!isManagementPinValid(normalizeString(report.pin))) {
           return res.status(401).json({ success: false, error: 'Invalid management PIN' });
         }
         // Remove PIN before saving
@@ -98,14 +156,36 @@ export default async function handler(req, res) {
           return res.status(500).json({ success: false, error: 'KV read failed' });
         }
         reports = data;
-        reports.push(report);
+      } else {
+        reports = memoryStore;
+      }
+
+      const nowMs = Date.now();
+      const duplicateReport = reports.find(existing => isDuplicateOpenReport(existing, report, nowMs));
+      if (duplicateReport) {
+        return res.status(409).json({
+          success: false,
+          error: `A similar issue is already open for this machine (last ${getDuplicateWindowLabel()}).`,
+          code: 'DUPLICATE_OPEN_ISSUE',
+          duplicateReport: {
+            id: duplicateReport.id,
+            building: duplicateReport.building,
+            machine: duplicateReport.machine,
+            issueType: duplicateReport.issueType,
+            reportedAt: duplicateReport.reportedAt
+          }
+        });
+      }
+
+      reports.push(report);
+
+      if (HAS_KV) {
         const saved = await kvSet(REPORTS_KEY, reports);
         if (!saved) {
           return res.status(500).json({ success: false, error: 'KV write failed' });
         }
       } else {
-        memoryStore.push(report);
-        reports = memoryStore;
+        memoryStore = reports;
       }
 
       return res.status(201).json({ success: true, report, totalReports: reports.length, storage: HAS_KV ? 'upstash' : 'memory' });
@@ -120,7 +200,10 @@ export default async function handler(req, res) {
       }
 
       // PIN is required for all management actions
-      if (pin !== MANAGEMENT_PIN) {
+      if (!requireManagementPinConfigured(res)) {
+        return;
+      }
+      if (!isManagementPinValid(normalizeString(pin))) {
         return res.status(401).json({ success: false, error: 'Invalid management PIN' });
       }
 
@@ -155,8 +238,11 @@ export default async function handler(req, res) {
         if (notes) report.fowlerNotes = notes;
       } else {
         // Generic update - merge fields (backward compatibility)
-        Object.assign(report, req.body);
-        delete report.pin; // Never store PIN
+        const updates = { ...req.body };
+        delete updates.id;
+        delete updates.pin;
+        delete updates.action;
+        Object.assign(report, updates);
       }
 
       reports[index] = report;
@@ -175,14 +261,16 @@ export default async function handler(req, res) {
 
     if (req.method === 'DELETE') {
       const { id, pin } = req.body || {};
-      
+
+      if (!requireManagementPinConfigured(res)) {
+        return;
+      }
+      if (!isManagementPinValid(normalizeString(pin))) {
+        return res.status(401).json({ success: false, error: 'Invalid management PIN' });
+      }
+
       // If ID is provided, delete single report; otherwise clear all
       if (id) {
-        // Delete single report - requires PIN
-        if (pin !== MANAGEMENT_PIN) {
-          return res.status(401).json({ success: false, error: 'Invalid management PIN' });
-        }
-
         let reports = [];
         if (HAS_KV) {
           const data = await kvGet(REPORTS_KEY);

@@ -1,6 +1,7 @@
 let allReports = [];
 let currentReports = [];
 let currentFilter = 'all';
+let chatInitialized = false;
 
 // Formatter helper
 function formatDuration(ms) {
@@ -133,14 +134,21 @@ function renderOpenIssues(openIssues) {
   `).join('');
 }
 
-async function deleteAllReports() {
+async function deleteAllReports(pin) {
     try {
-        const response = await fetch(API_URL, { method: 'DELETE' });
+        const response = await fetch(API_URL, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+        });
         const data = await response.json();
-        return data.success;
+        if (!response.ok) {
+            return { success: false, error: data.error || 'Failed to clear reports' };
+        }
+        return { success: !!data.success };
     } catch (err) {
         console.error('Failed to delete reports:', err);
-        return false;
+        return { success: false, error: 'Failed to clear reports' };
     }
 }
 
@@ -164,6 +172,7 @@ function applyFilter() {
 
     renderDashboard(filtered);
     generateAISummary(filtered);
+    updateChatScope();
 }
 
 function renderDashboard(reports) {
@@ -330,14 +339,19 @@ function exportCSV() {
 
 async function clearData() {
     if (confirm("Are you sure you want to delete all reports? This cannot be undone.")) {
-        const success = await deleteAllReports();
-        if (success) {
+        const pin = prompt("Enter management PIN to confirm clearing all reports:");
+        if (!pin) {
+            return;
+        }
+
+        const result = await deleteAllReports(pin.trim());
+        if (result.success) {
             allReports = [];
             currentReports = [];
             renderDashboard([]);
             generateAISummary([]);
         } else {
-            alert("Failed to clear data. Please try again.");
+            alert(result.error || "Failed to clear data. Please try again.");
         }
     }
 }
@@ -515,6 +529,467 @@ function generateAISummary(reports) {
     aiContent.innerHTML = summary.join('');
 }
 
+function initAIChat() {
+    if (chatInitialized) return;
+    const form = document.getElementById('aiChatForm');
+    const input = document.getElementById('aiChatInput');
+    const messages = document.getElementById('aiChatMessages');
+    if (!form || !input || !messages) return;
+
+    chatInitialized = true;
+
+    const submitQuestion = (question) => {
+        const trimmed = question.trim();
+        if (!trimmed) return;
+        addChatMessage('user', `<p>${escapeHtml(trimmed)}</p>`);
+        const response = buildChatResponse(trimmed);
+        addChatMessage('assistant', response);
+    };
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const question = input.value;
+        if (!question.trim()) return;
+        input.value = '';
+        submitQuestion(question);
+        input.focus();
+    });
+
+    const promptButtons = document.querySelectorAll('#aiChatPrompts [data-prompt]');
+    promptButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const prompt = button.getAttribute('data-prompt');
+            if (!prompt) return;
+            input.value = '';
+            submitQuestion(prompt);
+            input.focus();
+        });
+    });
+
+    const stats = getReportStats(currentReports);
+    const intro = stats.total === 0
+        ? 'No reports are available in this view yet. Once issues arrive, ask me about trends or downtime.'
+        : 'Ask me about open issues, building hotspots, issue types, or recent reports.';
+    addChatMessage('assistant', `<p>${intro}</p>`);
+    updateChatScope();
+}
+
+function updateChatScope() {
+    const scope = document.getElementById('aiChatScope');
+    if (!scope) return;
+    const label = getFilterLabel();
+    scope.textContent = `Scope: ${label} (${currentReports.length})`;
+}
+
+function addChatMessage(role, html) {
+    const messages = document.getElementById('aiChatMessages');
+    if (!messages) return;
+    const message = document.createElement('div');
+    message.className = `ai-chat-message ${role}`;
+
+    if (role === 'assistant') {
+        const avatar = document.createElement('div');
+        avatar.className = 'ai-chat-avatar';
+        avatar.textContent = 'AI';
+        message.appendChild(avatar);
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = 'ai-chat-bubble';
+    bubble.innerHTML = html;
+    message.appendChild(bubble);
+
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function buildChatResponse(question) {
+    const q = question.toLowerCase().trim();
+    const stats = getReportStats(currentReports);
+
+    if (stats.total === 0) {
+        return '<p>No reports found in the current filter yet. Try switching filters or check back after new issues are submitted.</p>';
+    }
+
+    if (/\bhelp\b|what can you do|examples|suggest/.test(q)) {
+        return `
+      <p>Try asking:</p>
+      <ul>
+        <li>How many open issues are there?</li>
+        <li>Which building has the most issues?</li>
+        <li>What is the most common issue type?</li>
+        <li>Any Fowler escalations pending?</li>
+        <li>Show the most recent reports.</li>
+      </ul>
+    `;
+    }
+
+    const wantsCount = /how many|count|number|total|any/.test(q);
+    const wantsList = /list|show|which|what are|recent/.test(q);
+    const hasOpen = /\bopen\b/.test(q);
+    const hasDown = /\bdown\b/.test(q) || /out of service/.test(q);
+
+    if ((hasOpen || hasDown) && wantsList) {
+        const listSource = hasDown ? stats.downIssues : stats.openIssues;
+        const label = hasDown ? 'down machines' : 'open issues';
+        if (listSource.length === 0) {
+            return `<p>No ${label} in this view right now.</p>`;
+        }
+        const sorted = [...listSource].sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt));
+        const items = sorted.slice(0, 5).map(formatReportInline);
+        const intro = listSource.length > 5
+            ? `Here are the 5 most recent ${label} (${listSource.length} total):`
+            : `Here are the ${label}:`;
+        return `<p>${intro}</p>${buildHtmlList(items)}`;
+    }
+
+    if (hasOpen || hasDown || /open issues|down machines/.test(q)) {
+        if (stats.openIssues.length === 0) {
+            return '<p>Good news — there are no open issues in this view right now.</p>';
+        }
+        return `<p>Open issues: <strong>${stats.openIssues.length}</strong>. Machines marked down: <strong>${stats.downIssues.length}</strong>.</p>`;
+    }
+
+    if (/resolved|closed/.test(q)) {
+        if (stats.resolvedIssues.length === 0) {
+            return '<p>No resolved issues yet in this view.</p>';
+        }
+        if (/downtime|average|avg/.test(q)) {
+            return `<p>Resolved issues: <strong>${stats.resolvedIssues.length}</strong>. Average downtime is <strong>${stats.avgDowntime}</strong>.</p>`;
+        }
+        return `<p>Resolved issues: <strong>${stats.resolvedIssues.length}</strong>. Average downtime is <strong>${stats.avgDowntime}</strong>.</p>`;
+    }
+
+    if (/downtime/.test(q) && /average|avg|mean/.test(q)) {
+        if (stats.resolvedIssues.length === 0) {
+            return '<p>Average downtime is not available yet because there are no resolved issues in this view.</p>';
+        }
+        return `<p>Average downtime is <strong>${stats.avgDowntime}</strong> based on ${stats.resolvedIssues.length} resolved issues.</p>`;
+    }
+
+    if ((/oldest|longest/.test(q) && (hasOpen || hasDown)) || /longest downtime/.test(q)) {
+        if (!stats.oldestOpen) {
+            return '<p>There are no open issues right now.</p>';
+        }
+        const duration = getDurationSince(stats.oldestOpen.reportedAt);
+        return `<p>The oldest open issue is ${formatReportInline(stats.oldestOpen)}. It has been open for <strong>${duration}</strong>.</p>`;
+    }
+
+    if (/fowler/.test(q)) {
+        if (stats.fowlerEscalated.length === 0) {
+            return '<p>No Fowler escalations in this view yet.</p>';
+        }
+        if (/pending|open/.test(q)) {
+            if (stats.fowlerPending.length === 0) {
+                return '<p>No issues are currently pending with Fowler.</p>';
+            }
+            const oldestPending = stats.fowlerPending
+                .slice()
+                .sort((a, b) => new Date(a.fowlerOpenedAt) - new Date(b.fowlerOpenedAt))[0];
+            const wait = oldestPending ? getDurationSince(oldestPending.fowlerOpenedAt) : '--';
+            return `<p>${stats.fowlerPending.length} issue${stats.fowlerPending.length > 1 ? 's' : ''} pending with Fowler. Oldest has been open for <strong>${wait}</strong>.</p>`;
+        }
+        if (/average|avg|time/.test(q)) {
+            if (stats.fowlerCompleted.length === 0) {
+                return '<p>No completed Fowler cases yet, so average time is not available.</p>';
+            }
+            return `<p>Average Fowler completion time is <strong>${stats.avgFowlerTime}</strong> (${stats.fowlerCompleted.length} completed cases).</p>`;
+        }
+        return `<p>Fowler escalations: <strong>${stats.fowlerEscalated.length}</strong> total (${stats.fowlerPending.length} pending, ${stats.fowlerCompleted.length} completed).</p>`;
+    }
+
+    if (/reporter|shareholder|management/.test(q) && wantsCount) {
+        const shareholder = stats.reporterCounts.shareholder || 0;
+        const management = stats.reporterCounts.management || 0;
+        return `<p>Shareholder reports: <strong>${shareholder}</strong>. Management reports: <strong>${management}</strong>.</p>`;
+    }
+
+    const buildingMatch = q.match(/\bbuilding\s*([a-e])\b/) || q.match(/\bbldg\s*([a-e])\b/);
+    if (buildingMatch) {
+        const building = buildingMatch[1].toUpperCase();
+        const buildingStats = getBuildingStats(currentReports, building);
+        if (buildingStats.total === 0) {
+            return `<p>No reports for Building ${building} in this view.</p>`;
+        }
+        let response = `<p>Building ${building} has <strong>${buildingStats.total}</strong> reports (${buildingStats.openCount} open, ${buildingStats.downCount} down).</p>`;
+        response += `<p>Washers: ${buildingStats.washers}, Dryers: ${buildingStats.dryers}.</p>`;
+        if (buildingStats.topIssue) {
+            response += `<p>Most common issue: <strong>${escapeHtml(buildingStats.topIssue.label)}</strong> (${buildingStats.topIssue.count}).</p>`;
+        }
+        return response;
+    }
+
+    if (/building/.test(q) && /most|highest|top/.test(q)) {
+        if (stats.sortedBuildings.length === 0) {
+            return '<p>No building data available in this view.</p>';
+        }
+        const [building, count] = stats.sortedBuildings[0];
+        const pct = Math.round((count / stats.total) * 100);
+        return `<p>Building ${building} has the most issues: <strong>${count}</strong> (${pct}% of reports).</p>`;
+    }
+
+    if (/building/.test(q) && /least|fewest|lowest/.test(q)) {
+        if (stats.sortedBuildings.length === 0) {
+            return '<p>No building data available in this view.</p>';
+        }
+        if (stats.sortedBuildings.length === 1) {
+            const [building] = stats.sortedBuildings[0];
+            return `<p>Only Building ${building} has reports in this view.</p>`;
+        }
+        const [building, count] = stats.sortedBuildings[stats.sortedBuildings.length - 1];
+        return `<p>Building ${building} has the fewest issues: <strong>${count}</strong>.</p>`;
+    }
+
+    if (/issue/.test(q) && (/most|common|top/.test(q))) {
+        if (stats.sortedIssues.length === 0) {
+            return '<p>No issue types found in this view.</p>';
+        }
+        const [issueType, count] = stats.sortedIssues[0];
+        return `<p>The most common issue is <strong>${escapeHtml(formatIssueLabel(issueType))}</strong> with ${count} reports.</p>`;
+    }
+
+    if (/issue types|by type|breakdown|issue type/.test(q)) {
+        const topIssues = stats.sortedIssues.slice(0, 4).map(([type, count]) => {
+            const label = escapeHtml(formatIssueLabel(type));
+            return `${label}: ${count}`;
+        });
+        return `<p>Top issue types:</p>${buildHtmlList(topIssues)}`;
+    }
+
+    if (/washer|dryer/.test(q)) {
+        return `<p>Washer-related reports: <strong>${stats.washerIssues}</strong>. Dryer-related reports: <strong>${stats.dryerIssues}</strong>.</p>`;
+    }
+
+    if (/today/.test(q)) {
+        if (wantsList) {
+            const items = stats.todayReports.slice(0, 5).map(formatReportInline);
+            if (items.length === 0) {
+                return '<p>No reports in the last 24 hours.</p>';
+            }
+            return `<p>Reports in the last 24 hours:</p>${buildHtmlList(items)}`;
+        }
+        return `<p>${stats.todayReports.length} report${stats.todayReports.length === 1 ? '' : 's'} in the last 24 hours.</p>`;
+    }
+
+    if (/week|last 7|past week/.test(q)) {
+        return `<p>${stats.recentReports.length} report${stats.recentReports.length === 1 ? '' : 's'} in the last 7 days.</p>`;
+    }
+
+    if (/recent|latest|last report/.test(q)) {
+        if (wantsList) {
+            const items = stats.recentList.slice(0, 5).map(formatReportInline);
+            return `<p>Most recent reports:</p>${buildHtmlList(items)}`;
+        }
+        if (!stats.latestReport) {
+            return '<p>No recent reports available.</p>';
+        }
+        return `<p>Most recent report: ${formatReportInline(stats.latestReport)}</p>`;
+    }
+
+    if (/machine/.test(q) && /most|problem|frequent/.test(q)) {
+        if (!stats.topMachine || stats.topMachine.count < 2) {
+            return '<p>No single machine stands out yet in this view.</p>';
+        }
+        return `<p>Most reported machine: <strong>${escapeHtml(stats.topMachine.label)}</strong> with ${stats.topMachine.count} issues.</p>`;
+    }
+
+    return '<p>I can help with totals, open issues, buildings, issue types, and recent reports. Try one of the quick questions below.</p>';
+}
+
+function getReportStats(reports) {
+    const total = reports.length;
+    const openIssues = [];
+    const downIssues = [];
+    const resolvedIssues = [];
+    const fowlerEscalated = [];
+    const fowlerPending = [];
+    const fowlerCompleted = [];
+    const issueCounts = {};
+    const buildingCounts = {};
+    const machineCounts = {};
+    const reporterCounts = { shareholder: 0, management: 0, unknown: 0 };
+    let washerIssues = 0;
+    let dryerIssues = 0;
+
+    reports.forEach(r => {
+        if (r.resolvedAt) {
+            resolvedIssues.push(r);
+        } else {
+            openIssues.push(r);
+        }
+
+        if (!r.resolvedAt && isDownReport(r)) {
+            downIssues.push(r);
+        }
+
+        if (r.fowlerOpenedAt) {
+            fowlerEscalated.push(r);
+            if (r.fowlerClosedAt) {
+                fowlerCompleted.push(r);
+            } else {
+                fowlerPending.push(r);
+            }
+        }
+
+        const issueKey = r.issueType || 'unknown';
+        issueCounts[issueKey] = (issueCounts[issueKey] || 0) + 1;
+        const buildingKey = r.building || 'Unknown';
+        buildingCounts[buildingKey] = (buildingCounts[buildingKey] || 0) + 1;
+        const machineKey = `${r.building || 'Unknown'}-${r.machine || 'Unknown'}`;
+        machineCounts[machineKey] = (machineCounts[machineKey] || 0) + 1;
+
+        const reporterKey = r.reporterType || 'unknown';
+        if (!reporterCounts[reporterKey]) reporterCounts[reporterKey] = 0;
+        reporterCounts[reporterKey]++;
+
+        const machineLabel = (r.machine || '').toLowerCase();
+        if (machineLabel.includes('washer')) washerIssues++;
+        if (machineLabel.includes('dryer')) dryerIssues++;
+    });
+
+    let avgDowntime = '--';
+    if (resolvedIssues.length > 0) {
+        const totalDowntimeMs = resolvedIssues.reduce((sum, r) => {
+            const reported = new Date(r.reportedAt);
+            const resolved = new Date(r.resolvedAt);
+            return sum + (resolved - reported);
+        }, 0);
+        avgDowntime = formatDuration(totalDowntimeMs / resolvedIssues.length);
+    }
+
+    let avgFowlerTime = '--';
+    if (fowlerCompleted.length > 0) {
+        const totalFowlerMs = fowlerCompleted.reduce((sum, r) => {
+            const opened = new Date(r.fowlerOpenedAt);
+            const closed = new Date(r.fowlerClosedAt);
+            return sum + (closed - opened);
+        }, 0);
+        avgFowlerTime = formatDuration(totalFowlerMs / fowlerCompleted.length);
+    }
+
+    const now = new Date();
+    const oneWeekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+    const oneDayAgo = new Date(now - 24 * 60 * 60 * 1000);
+    const recentReports = reports.filter(r => new Date(r.reportedAt) >= oneWeekAgo);
+    const todayReports = reports.filter(r => new Date(r.reportedAt) >= oneDayAgo);
+
+    const sortedIssues = sortCounts(issueCounts);
+    const sortedBuildings = sortCounts(buildingCounts);
+    const sortedMachines = sortCounts(machineCounts);
+
+    const latestReport = reports.length > 0
+        ? [...reports].sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt))[0]
+        : null;
+    const oldestOpen = openIssues.length > 0
+        ? [...openIssues].sort((a, b) => new Date(a.reportedAt) - new Date(b.reportedAt))[0]
+        : null;
+
+    const topMachine = sortedMachines.length > 0
+        ? { label: formatMachineKey(sortedMachines[0][0]), count: sortedMachines[0][1] }
+        : null;
+
+    return {
+        total,
+        openIssues,
+        downIssues,
+        resolvedIssues,
+        fowlerEscalated,
+        fowlerPending,
+        fowlerCompleted,
+        issueCounts,
+        buildingCounts,
+        machineCounts,
+        reporterCounts,
+        washerIssues,
+        dryerIssues,
+        avgDowntime,
+        avgFowlerTime,
+        recentReports,
+        todayReports,
+        sortedIssues,
+        sortedBuildings,
+        sortedMachines,
+        latestReport,
+        oldestOpen,
+        topMachine,
+        recentList: [...reports].sort((a, b) => new Date(b.reportedAt) - new Date(a.reportedAt))
+    };
+}
+
+function getBuildingStats(reports, building) {
+    const buildingReports = reports.filter(r => r.building === building);
+    const openIssues = buildingReports.filter(r => !r.resolvedAt);
+    const downIssues = openIssues.filter(isDownReport);
+    let washers = 0;
+    let dryers = 0;
+    const issueCounts = {};
+
+    buildingReports.forEach(r => {
+        const machineLabel = (r.machine || '').toLowerCase();
+        if (machineLabel.includes('washer')) washers++;
+        if (machineLabel.includes('dryer')) dryers++;
+        const issueKey = r.issueType || 'unknown';
+        issueCounts[issueKey] = (issueCounts[issueKey] || 0) + 1;
+    });
+
+    const sortedIssues = sortCounts(issueCounts);
+    const topIssue = sortedIssues.length > 0
+        ? { label: formatIssueLabel(sortedIssues[0][0]), count: sortedIssues[0][1] }
+        : null;
+
+    return {
+        total: buildingReports.length,
+        openCount: openIssues.length,
+        downCount: downIssues.length,
+        washers,
+        dryers,
+        topIssue
+    };
+}
+
+function formatIssueLabel(issueType) {
+    return ISSUE_LABELS[issueType] || issueType || 'Unknown issue';
+}
+
+function formatReportTime(dateStr) {
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return 'Unknown time';
+    return `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+function formatMachineKey(key) {
+    if (!key) return 'Unknown machine';
+    const parts = key.split('-');
+    if (parts.length < 2) return key;
+    const building = parts.shift();
+    const machine = parts.join('-');
+    return `Building ${building} · ${machine}`;
+}
+
+function formatReportInline(report) {
+    const building = escapeHtml(report.building || '?');
+    const machine = escapeHtml(report.machine || 'Unknown machine');
+    const issue = escapeHtml(formatIssueLabel(report.issueType));
+    const time = escapeHtml(formatReportTime(report.reportedAt));
+    return `<strong>Building ${building} · ${machine}</strong> — ${issue} <span class="ai-chat-time">(${time})</span>`;
+}
+
+function buildHtmlList(items) {
+    if (items.length === 0) {
+        return '<p>No matching records found.</p>';
+    }
+    return `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+}
+
+function sortCounts(counts) {
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+}
+
+function getFilterLabel() {
+    if (currentFilter === 'all') return 'All reports';
+    return REPORTER_LABELS[currentFilter] || currentFilter;
+}
+
 async function refreshData() {
     document.getElementById("aiContent").innerHTML = '<p>Loading...</p>';
     allReports = await fetchReports();
@@ -543,6 +1018,7 @@ async function init() {
     
     allReports = await fetchReports();
     applyFilter();
+    initAIChat();
     
     // Load feedback
     loadFeedback();

@@ -29,19 +29,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Save a single report to API
     async function saveReport(report, pin) {
-      if (pin) report.pin = pin;
+      const payload = pin ? { ...report, pin } : { ...report };
       try {
         const response = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(report)
+          body: JSON.stringify(payload)
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Failed to save');
-        return data.success;
+        if (!response.ok) {
+          return {
+            success: false,
+            error: data.error || 'Failed to save report',
+            code: data.code || null
+          };
+        }
+        return { success: data.success };
       } catch (err) {
         console.error('Failed to save report:', err);
-        return false;
+        return { success: false, error: 'Failed to submit. Please try again.' };
       }
     }
 
@@ -511,14 +517,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         setStatus("Submitting...", "");
-        const success = await saveReport(payload, reporterType === 'management' ? pin : null);
+        const result = await saveReport(payload, reporterType === 'management' ? pin : null);
         
-        if (success) {
+        if (result.success) {
           setStatus("✓ Thank you! Your report has been submitted.", "success");
           form.reporterType.value = "";
           form.issueType.value = "";
           form.description.value = "";
           form.photo.value = "";
+        } else {
+          setStatus(result.error || "Failed to submit. Please try again.", "error");
         }
       } catch (err) {
         console.error("Submit error:", err);

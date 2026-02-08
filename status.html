@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>PTG Laundry - Status</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1f6a4a" />
   <link rel="manifest" href="/manifest.json" />
@@ -13,8 +13,8 @@
       margin: 16px 0 20px;
       padding: 16px 18px;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.16));
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: linear-gradient(135deg, rgba(47, 116, 68, 0.16), rgba(171, 112, 56, 0.14));
+      border: 1px solid rgba(47, 116, 68, 0.3);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -27,11 +27,11 @@
     }
     .poster-callout p {
       margin: 4px 0 0;
-      color: #475569;
+      color: #3f5f4b;
       font-size: 0.92rem;
     }
     .poster-btn {
-      background: #0b1020;
+      background: #1f5632;
       color: #fff;
       border: none;
       border-radius: 999px;
@@ -50,11 +50,12 @@
 </head>
 <body>
   <div class="nav-links">
-    <a href="qr-generator.html">🖨️ QR Generator</a>
-    <a href="dashboard.html">📊 Dashboard</a>
-    <a href="status.html" class="active">📡 Status Page</a>
-    <a href="flyer.html">📄 About</a>
+    <a href="qr-generator.html"><span class="nav-icon" aria-hidden="true">🖨️</span><span class="nav-text">QR Generator</span></a>
+    <a href="dashboard.html"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-text">Dashboard</span></a>
+    <a href="status.html" class="active"><span class="nav-icon" aria-hidden="true">📡</span><span class="nav-text">Status Page</span></a>
+    <a href="flyer.html"><span class="nav-icon" aria-hidden="true">📄</span><span class="nav-text">About</span></a>
   </div>
+  <div class="coop-title"><span>Park Terrace Gardens Cooperative</span></div>
 
   <div class="container">
     <header>
@@ -62,23 +63,31 @@
         <h1>📡 Laundry Room Status</h1>
         <button class="refresh-btn" id="refreshBtn" type="button">🔄 Refresh</button>
       </div>
-      <p>Real-time status of all laundry machines across the complex</p>
+      <p>Real-time status of laundry machines across Park Terrace Gardens</p>
     </header>
-
-    <div class="poster-callout">
-      <div>
-        <h2>🖨️ Print the Laundry Room Poster</h2>
-        <p>Full‑page, print‑ready poster for the laundry room wall.</p>
-      </div>
-      <a class="poster-btn" href="/status-poster-v2.html?v=20260127" target="_blank" rel="noopener">
-        Print Poster
-        <small>Updated Jan 27, 2026</small>
-      </a>
-    </div>
 
     <div class="mode-toggle" id="statusModeToggle">
       <button type="button" class="mode-btn active" id="statusViewBtn">👀 View Only</button>
       <button type="button" class="mode-btn resolve-mode" id="statusManageBtn">🛠️ Management</button>
+    </div>
+
+    <div class="filter-bar status-filter-bar" id="statusFilterBar">
+      <label for="statusBuildingFilter">🏢 Building</label>
+      <select id="statusBuildingFilter">
+        <option value="all">All Buildings</option>
+      </select>
+
+      <label for="statusStateFilter">📌 State</label>
+      <select id="statusStateFilter">
+        <option value="all">All States</option>
+        <option value="down">Down</option>
+        <option value="open">Any Open Issue</option>
+        <option value="operational">Operational</option>
+      </select>
+
+      <input type="search" id="statusSearchInput" placeholder="Search machine..." aria-label="Search machine" />
+      <button type="button" class="secondary status-filter-clear" id="statusClearFiltersBtn">Clear</button>
+      <span class="filter-count" id="statusFilterCount">Showing all machines</span>
     </div>
 
     <div class="system-status" id="systemStatus">

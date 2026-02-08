@@ -54,14 +54,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      gap: 16px;
-      padding: 16px 0;
+      gap: 12px;
+      padding: 12px 0;
     }
 
     .page {
       width: 8.5in;
       height: 11in;
-      padding: 0.4in 0.5in;
+      padding: 0.35in 0.45in;
       display: flex;
       flex-direction: column;
       background: linear-gradient(175deg, #ffffff 0%, var(--emerald-50) 50%, #ffffff 100%);
@@ -96,7 +96,7 @@
     /* Header */
     .header {
       text-align: center;
-      margin-bottom: 0.25in;
+      margin-bottom: 0.18in;
       position: relative;
       z-index: 1;
     }
@@ -118,7 +118,7 @@
     }
 
     .header h1 {
-      font-size: 2.8rem;
+      font-size: 2.6rem;
       font-weight: 900;
       background: linear-gradient(135deg, var(--green-800) 0%, var(--green-700) 100%);
       -webkit-background-clip: text;
@@ -135,80 +135,175 @@
       font-weight: 500;
     }
 
-    /* Main Layout - Two Columns */
+    /* Main Layout */
     .main-content {
       flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 1.1fr;
-      gap: 0.35in;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
       position: relative;
       z-index: 1;
     }
 
-    /* Left Column - QR */
-    .left-column {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .intro-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--slate-200);
     }
 
-    /* QR Section */
-    .qr-section {
+    .intro-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--slate-800);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .intro-text {
+      font-size: 0.95rem;
+      color: var(--slate-600);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .intro-highlight {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-200);
+      color: var(--green-800);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .qr-card {
       background: #fff;
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 
-        0 4px 6px -1px rgba(0, 0, 0, 0.08),
-        0 20px 40px -8px rgba(22, 101, 52, 0.12),
-        0 0 0 1px rgba(22, 163, 74, 0.1);
-      text-align: center;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
     .qr-frame {
       background: linear-gradient(135deg, var(--green-700) 0%, var(--green-600) 100%);
-      border-radius: 20px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 10px;
       display: inline-block;
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 
     .qr-inner {
       background: #fff;
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 10px;
     }
 
     #qr img, #qr canvas {
-      width: 2.9in !important;
-      height: 2.9in !important;
+      width: 180px !important;
+      height: 180px !important;
       display: block;
     }
 
-    .scan-badge {
-      background: linear-gradient(135deg, var(--green-600) 0%, var(--green-700) 100%);
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 14px;
-      margin-top: 16px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+    .qr-text {
+      flex: 1;
+      min-width: 200px;
     }
 
-    .scan-badge-sub {
-      color: var(--slate-600);
+    .qr-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--slate-800);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qr-note {
       font-size: 0.9rem;
-      margin-top: 8px;
+      color: var(--slate-600);
+      line-height: 1.5;
+    }
+
+    .status-preview-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--slate-200);
+    }
+
+    .status-preview-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--slate-800);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-preview-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+    }
+
+    .status-machine {
+      font-weight: 600;
+      color: var(--slate-700);
+      font-size: 0.9rem;
+    }
+
+    .status-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-chip.ok {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--green-800);
+      border: 1px solid var(--green-500);
+    }
+
+    .status-chip.down {
+      background: rgba(239, 68, 68, 0.12);
+      color: #991b1b;
+      border: 1px solid var(--red-500);
+    }
+
+    .status-preview-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--slate-600);
     }
 
     /* How To Section */
     .howto-section {
       background: #fff;
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--slate-200);
     }
@@ -226,10 +321,11 @@
     .howto-steps {
       display: flex;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .howto-step {
-      flex: 1;
+      flex: 1 1 110px;
       background: var(--emerald-50);
       border: 2px solid var(--emerald-200);
       border-radius: 14px;
@@ -262,18 +358,12 @@
       color: var(--slate-800);
     }
 
-    /* Right Column - Info */
-    .right-column {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
 
     /* Status Legend */
     .legend-card {
       background: #fff;
       border-radius: 18px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--slate-200);
     }
@@ -340,56 +430,11 @@
       color: var(--slate-600);
     }
 
-    /* Features List */
-    .features-card {
-      background: #fff;
-      border-radius: 18px;
-      padding: 18px 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--slate-200);
-    }
-
-    .features-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--slate-800);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .features-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .feature-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.92rem;
-      color: var(--slate-700);
-    }
-
-    .feature-icon {
-      width: 28px;
-      height: 28px;
-      background: var(--emerald-100);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      flex-shrink: 0;
-    }
-
     /* Report Info Card */
     .report-card {
       background: linear-gradient(135deg, var(--amber-400) 0%, var(--amber-500) 100%);
       border-radius: 18px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       color: var(--slate-900);
     }
 
@@ -419,79 +464,10 @@
       gap: 8px;
     }
 
-    /* Building Info */
-    .buildings-card {
-      background: var(--slate-800);
-      border-radius: 18px;
-      padding: 18px 20px;
-      color: #fff;
-    }
-
-    .buildings-title {
-      font-size: 1rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .buildings-grid {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .building-tag {
-      background: rgba(255, 255, 255, 0.15);
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .building-tag span {
-      opacity: 0.7;
-      font-size: 0.8rem;
-    }
-
-    /* URL Bar */
-    .url-bar {
-      background: var(--slate-900);
-      border-radius: 14px;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: auto;
-    }
-
-    .url-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--slate-300);
-      font-weight: 600;
-    }
-
-    .url-text {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 1rem;
-      color: #fff;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 6px 14px;
-      border-radius: 8px;
-    }
-
     /* Footer */
     .footer {
-      margin-top: 0.2in;
-      padding-top: 0.15in;
+      margin-top: 0.12in;
+      padding-top: 0.12in;
       border-top: 2px solid var(--slate-200);
       display: flex;
       justify-content: space-between;
@@ -507,7 +483,7 @@
     }
 
     .footer-logo {
-      font-size: 1.4rem;
+      font-size: 1.2rem;
       font-weight: 900;
       color: var(--green-700);
       display: flex;
@@ -516,7 +492,7 @@
     }
 
     .footer-info {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: var(--slate-600);
       line-height: 1.4;
     }
@@ -524,55 +500,14 @@
     .footer-badge {
       background: linear-gradient(135deg, var(--green-600) 0%, var(--green-700) 100%);
       color: #fff;
-      padding: 12px 20px;
+      padding: 10px 16px;
       border-radius: 14px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       display: flex;
       align-items: center;
       gap: 8px;
       box-shadow: 0 4px 12px rgba(22, 101, 52, 0.25);
-    }
-
-    /* Nav Links (old style) */
-    .nav-links {
-      text-align: center;
-      margin: 0 auto;
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px 10px;
-      max-width: 980px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(228, 246, 235, 0.9) 100%);
-      border: 1px solid rgba(31, 106, 74, 0.14);
-      border-radius: 18px;
-      box-shadow: 0 10px 30px rgba(16, 48, 29, 0.1);
-      backdrop-filter: blur(10px);
-    }
-
-    .nav-links a {
-      color: var(--green-800);
-      text-decoration: none;
-      padding: 8px 12px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-radius: 999px;
-      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
-    }
-
-    .nav-links a:hover,
-    .nav-links a:active {
-      text-decoration: none;
-      background: var(--emerald-100);
-      color: var(--green-800);
-      transform: translateY(-1px);
-    }
-
-    .nav-links a.active {
-      background: var(--green-700);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(22, 101, 52, 0.28);
     }
 
     @media print {
@@ -581,24 +516,95 @@
         padding: 0;
         gap: 0;
       }
-      .nav-links {
-        display: none !important;
-      }
       .page {
+        height: auto;
+        min-height: 10.5in;
+        padding: 0.3in 0.4in;
+        overflow: visible;
         background: linear-gradient(175deg, #ffffff 0%, var(--emerald-50) 50%, #ffffff 100%);
+      }
+
+      .header-banner {
+        padding: 6px 14px;
+        font-size: 0.72rem;
+        margin-bottom: 10px;
+      }
+
+      .header h1 {
+        font-size: 2.2rem;
+      }
+
+      .header .subtitle {
+        font-size: 1rem;
+      }
+
+      .main-content {
+        gap: 10px;
+      }
+
+      .intro-card,
+      .qr-card,
+      .legend-card,
+      .howto-section,
+      .status-preview-card,
+      .report-card {
+        padding: 14px 16px;
+      }
+
+      #qr img, #qr canvas {
+        width: 150px !important;
+        height: 150px !important;
+      }
+
+      .qr-card {
+        gap: 12px;
+      }
+
+      .howto-steps {
+        gap: 6px;
+      }
+
+      .howto-step {
+        padding: 10px 8px;
+      }
+
+      .howto-step-text {
+        font-size: 0.78rem;
+      }
+
+      .status-preview-list {
+        gap: 6px;
+      }
+
+      .status-row {
+        padding: 8px 10px;
+      }
+
+      .status-preview-note {
+        display: none;
+      }
+
+      .footer {
+        margin-top: 0.08in;
+        padding-top: 0.1in;
+      }
+
+      .footer-logo {
+        font-size: 1.1rem;
+      }
+
+      .footer-info {
+        font-size: 0.72rem;
+      }
+
+      .footer-badge {
+        padding: 8px 12px;
+        font-size: 0.82rem;
       }
     }
   </style>
 </head>
 <body>
-  <div class="nav-links">
-    <a href="qr-generator.html">🖨️ QR Generator</a>
-    <a href="dashboard.html">📊 Dashboard</a>
-    <a href="status.html">📡 Status Page</a>
-    <a href="status-poster-v2.html" class="active">🖼️ Poster</a>
-    <a href="flyer.html">📄 About</a>
-  </div>
-
   <div class="page">
     <header class="header">
       <div class="header-banner">
@@ -610,136 +616,97 @@
     </header>
 
     <main class="main-content">
-      <!-- Left Column -->
-      <div class="left-column">
-        <!-- QR Code -->
-        <div class="qr-section">
-          <div class="qr-frame">
-            <div class="qr-inner">
-              <div id="qr"></div>
-            </div>
+      <div class="intro-card">
+        <div class="intro-title">
+          <span>📡</span>
+          Laundry Status Page
+        </div>
+        <div class="intro-text">
+          Check availability before you start laundry. The status page shows which machines are available or down across all buildings.
+        </div>
+        <div class="intro-highlight">Updated as issues are reported and resolved.</div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-frame">
+          <div class="qr-inner">
+            <div id="qr"></div>
           </div>
-          <div class="scan-badge">
+        </div>
+        <div class="qr-text">
+          <div class="qr-title">
             <span>📱</span>
-            Scan with Your Camera
+            Scan to Check Availability
           </div>
-          <div class="scan-badge-sub">Works on iPhone & Android — no app needed</div>
+          <div class="qr-note">Use your phone camera to open the live status page. No app needed.</div>
         </div>
+      </div>
 
-        <!-- How To -->
-        <div class="howto-section">
-          <div class="howto-title">
-            <span>📋</span>
-            How to Use
+      <div class="legend-card">
+        <div class="legend-title">
+          <span>📊</span>
+          Status Indicators
+        </div>
+        <div class="legend-items">
+          <div class="legend-item available">
+            <div class="legend-dot green"></div>
+            <div>
+              <div class="legend-text">Okay</div>
+              <div class="legend-subtext">Ready to use</div>
+            </div>
           </div>
-          <div class="howto-steps">
-            <div class="howto-step">
-              <div class="howto-step-num">1</div>
-              <div class="howto-step-icon">📷</div>
-              <div class="howto-step-text">Open Camera</div>
-            </div>
-            <div class="howto-step">
-              <div class="howto-step-num">2</div>
-              <div class="howto-step-icon">📱</div>
-              <div class="howto-step-text">Point at QR</div>
-            </div>
-            <div class="howto-step">
-              <div class="howto-step-num">3</div>
-              <div class="howto-step-icon">👆</div>
-              <div class="howto-step-text">Tap Link</div>
+          <div class="legend-item down">
+            <div class="legend-dot red"></div>
+            <div>
+              <div class="legend-text">Down</div>
+              <div class="legend-subtext">Out of service</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right Column -->
-      <div class="right-column">
-        <!-- Status Legend -->
-        <div class="legend-card">
-          <div class="legend-title">
-            <span>📊</span>
-            Status Indicators
-          </div>
-          <div class="legend-items">
-            <div class="legend-item available">
-              <div class="legend-dot green"></div>
-              <div>
-                <div class="legend-text">Available</div>
-                <div class="legend-subtext">Ready to use</div>
-              </div>
-            </div>
-            <div class="legend-item down">
-              <div class="legend-dot red"></div>
-              <div>
-                <div class="legend-text">Down</div>
-                <div class="legend-subtext">Out of service</div>
-              </div>
-            </div>
-          </div>
+      <div class="howto-section">
+        <div class="howto-title">
+          <span>✅</span>
+          How to Check
         </div>
-
-        <!-- Features -->
-        <div class="features-card">
-          <div class="features-title">
-            <span>✨</span>
-            What You'll See
+        <div class="howto-steps">
+          <div class="howto-step">
+            <div class="howto-step-num">1</div>
+            <div class="howto-step-icon">🌐</div>
+            <div class="howto-step-text">Open Status Page</div>
           </div>
-          <div class="features-list">
-            <div class="feature-item">
-              <div class="feature-icon">🏢</div>
-              <span>All buildings at once</span>
-            </div>
-            <div class="feature-item">
-              <div class="feature-icon">🔄</div>
-              <span>Real-time updates</span>
-            </div>
-            <div class="feature-item">
-              <div class="feature-icon">⏰</div>
-              <span>Downtime history</span>
-            </div>
-            <div class="feature-item">
-              <div class="feature-icon">🔔</div>
-              <span>Issue details</span>
-            </div>
+          <div class="howto-step">
+            <div class="howto-step-num">2</div>
+            <div class="howto-step-icon">🏢</div>
+            <div class="howto-step-text">Choose Building</div>
           </div>
-        </div>
-
-        <!-- Report Info -->
-        <div class="report-card">
-          <div class="report-title">
-            <span>🔧</span>
-            Found a Problem?
+          <div class="howto-step">
+            <div class="howto-step-num">3</div>
+            <div class="howto-step-icon">✅</div>
+            <div class="howto-step-text">Check Availability</div>
           </div>
-          <div class="report-text">
-            Each machine has its own QR sticker. Scan that sticker to report an issue directly to management.
-          </div>
-          <div class="report-highlight">
-            <span>⚡</span>
-            Takes only 30 seconds — your report helps everyone!
-          </div>
-        </div>
-
-        <!-- Buildings Info -->
-        <div class="buildings-card">
-          <div class="buildings-title">
-            <span>🏠</span>
-            Laundry Rooms Covered
-          </div>
-          <div class="buildings-grid">
-            <div class="building-tag">A <span>Washers & Dryers</span></div>
-            <div class="building-tag">B <span>Washers & Dryers</span></div>
-            <div class="building-tag">C <span>Washers & Dryers</span></div>
-            <div class="building-tag">D <span>Washers & Dryers</span></div>
-            <div class="building-tag">E <span>Washers & Dryers</span></div>
-          </div>
-        </div>
-
-        <!-- URL Bar -->
-        <div class="url-bar">
-          <div class="url-label">Or visit:</div>
-          <div class="url-text" id="statusUrl"></div>
         </div>
       </div>
+
+      <div class="status-preview-card">
+        <div class="status-preview-title">
+          <span>🧾</span>
+          Example Status View
+        </div>
+        <div class="status-preview-list">
+          <div class="status-row">
+            <div class="status-machine">Building A - Washer 3</div>
+            <span class="status-chip ok">Okay</span>
+          </div>
+          <div class="status-row">
+            <div class="status-machine">Building B - Dryer 2</div>
+            <span class="status-chip down">Down</span>
+          </div>
+        </div>
+        <div class="status-preview-note">Example layout — check the live status page for current availability.</div>
+      </div>
+
     </main>
 
     <footer class="footer">
@@ -762,29 +729,33 @@
 
   <script>
     const statusUrl = `${window.location.origin}/status.html`;
-    document.getElementById('statusUrl').textContent = statusUrl;
 
     function renderQR() {
+      const container = document.getElementById('qr');
+      if (!container) return;
+      container.innerHTML = '';
       if (typeof QRCode === 'undefined') return;
-      new QRCode(document.getElementById('qr'), {
+      new QRCode(container, {
         text: statusUrl,
-        width: 290,
-        height: 290,
+        width: 180,
+        height: 180,
         colorDark: '#15803d',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
-      // Only auto-print if opened from the QR generator page
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('print') === 'true') {
-        setTimeout(() => window.print(), 500);
-      }
     }
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', renderQR);
     } else {
       renderQR();
+    }
+
+    // Auto-print when opened from the QR generator page.
+    if (new URLSearchParams(window.location.search).get('print') === 'true') {
+      window.addEventListener('load', () => {
+        setTimeout(() => window.print(), 300);
+      });
     }
   </script>
 </body>

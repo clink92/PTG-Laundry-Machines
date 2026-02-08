@@ -9,11 +9,17 @@ export default function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { pin } = req.body;
-    // Hardcoded for now - in production use process.env.MANAGEMENT_PIN
-    const VALID_PIN = process.env.MANAGEMENT_PIN || '5678';
+    const configuredPin = (process.env.MANAGEMENT_PIN || '').trim();
+    if (!configuredPin) {
+      return res.status(503).json({ success: false, error: 'Management PIN is not configured on the server' });
+    }
+
+    const pin = typeof req.body?.pin === 'string' ? req.body.pin.trim() : '';
+    if (!pin) {
+      return res.status(400).json({ success: false, error: 'PIN is required' });
+    }
     
-    if (pin === VALID_PIN) {
+    if (pin === configuredPin) {
       return res.status(200).json({ success: true });
     } else {
       return res.status(401).json({ success: false, error: 'Invalid PIN' });

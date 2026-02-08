@@ -3,6 +3,11 @@ let selectedReportId = null;
 let pendingAction = null; // 'resolve', 'escalate', 'delete', 'fowler_complete'
 let currentMachineGroups = [];
 let isManagementMode = false;
+const statusFilters = {
+    building: 'all',
+    state: 'all',
+    search: ''
+};
 
 const QR_LOG_API = '/api/qr-log';
 const DEFAULT_BUILDINGS = ['A', 'B', 'C', 'D', 'E'];
@@ -52,6 +57,97 @@ function buildMachineGroups(registeredMachines) {
         }));
 }
 
+function getMachineState(building, machineName, reports) {
+    const openReports = reports.filter(r =>
+        r.building === building &&
+        r.machine === machineName &&
+        !r.resolvedAt
+    );
+
+    if (openReports.some(isDownReport)) return 'down';
+    if (openReports.length > 0) return 'reported';
+    return 'operational';
+}
+
+function machineMatchesFilters(building, machineName, reports) {
+    if (statusFilters.building !== 'all' && statusFilters.building !== building) {
+        return false;
+    }
+
+    if (statusFilters.search) {
+        const target = `${building} ${machineName}`.toLowerCase();
+        if (!target.includes(statusFilters.search)) {
+            return false;
+        }
+    }
+
+    if (statusFilters.state === 'all') {
+        return true;
+    }
+
+    const state = getMachineState(building, machineName, reports);
+    if (statusFilters.state === 'open') {
+        return state === 'down' || state === 'reported';
+    }
+    return state === statusFilters.state;
+}
+
+function filterMachineGroups(machineGroups, reports) {
+    return machineGroups
+        .map(group => ({
+            building: group.building,
+            machines: group.machines.filter(name => machineMatchesFilters(group.building, name, reports))
+        }))
+        .filter(group => group.machines.length > 0);
+}
+
+function getMachineCount(machineGroups) {
+    return machineGroups.reduce((total, group) => total + group.machines.length, 0);
+}
+
+function updateFilterCount(filteredCount, totalCount) {
+    const filterCount = document.getElementById('statusFilterCount');
+    if (!filterCount) return;
+
+    if (totalCount === 0) {
+        filterCount.textContent = 'No machines configured';
+        return;
+    }
+
+    if (filteredCount === totalCount) {
+        filterCount.textContent = `Showing all ${totalCount} machines`;
+        return;
+    }
+
+    filterCount.textContent = `Showing ${filteredCount} of ${totalCount} machines`;
+}
+
+function syncBuildingFilterOptions(machineGroups) {
+    const buildingFilter = document.getElementById('statusBuildingFilter');
+    if (!buildingFilter) return;
+
+    const selectedValue = statusFilters.building;
+    const buildings = machineGroups.map(group => group.building);
+
+    buildingFilter.innerHTML = '';
+    const allOption = document.createElement('option');
+    allOption.value = 'all';
+    allOption.textContent = 'All Buildings';
+    buildingFilter.appendChild(allOption);
+
+    buildings.forEach(building => {
+        const option = document.createElement('option');
+        option.value = building;
+        option.textContent = `Building ${building}`;
+        buildingFilter.appendChild(option);
+    });
+
+    if (selectedValue !== 'all' && !buildings.includes(selectedValue)) {
+        statusFilters.building = 'all';
+    }
+    buildingFilter.value = statusFilters.building;
+}
+
 function setManagementMode(enabled) {
     isManagementMode = enabled;
     const viewBtn = document.getElementById('statusViewBtn');
@@ -95,10 +191,20 @@ function renderStatusPage(reports, machineGroups) {
         statusText.textContent = `High Volume: ${downCount} Machines Down`;
     }
 
+    const filteredGroups = filterMachineGroups(machineGroups, reports);
+    const totalMachineCount = getMachineCount(machineGroups);
+    const filteredMachineCount = getMachineCount(filteredGroups);
+    updateFilterCount(filteredMachineCount, totalMachineCount);
+
     const grid = document.getElementById('machineGrid');
     grid.innerHTML = '';
 
-    machineGroups.forEach(group => {
+    if (filteredMachineCount === 0) {
+        grid.innerHTML = '<p class="empty-state">No machines match the current filters.</p>';
+        return;
+    }
+
+    filteredGroups.forEach(group => {
         const building = group.building;
         const buildingSection = document.createElement('div');
         buildingSection.className = 'building-section';
@@ -528,6 +634,7 @@ async function init() {
             fetchRegisteredMachines()
         ]);
         currentMachineGroups = buildMachineGroups(registeredMachines);
+        syncBuildingFilterOptions(currentMachineGroups);
         renderStatusPage(reports, currentMachineGroups);
     } catch (e) {
         grid.innerHTML = '<p class="error">Failed to load status. Please try refreshing.</p>';
@@ -551,6 +658,45 @@ function setupEventListeners() {
             if (!isManagementMode) {
                 triggerAuth('enable_management');
             }
+        });
+    }
+
+    const statusBuildingFilter = document.getElementById('statusBuildingFilter');
+    if (statusBuildingFilter) {
+        statusBuildingFilter.addEventListener('change', (event) => {
+            statusFilters.building = event.target.value;
+            renderStatusPage(allReports, currentMachineGroups);
+        });
+    }
+
+    const statusStateFilter = document.getElementById('statusStateFilter');
+    if (statusStateFilter) {
+        statusStateFilter.addEventListener('change', (event) => {
+            statusFilters.state = event.target.value;
+            renderStatusPage(allReports, currentMachineGroups);
+        });
+    }
+
+    const statusSearchInput = document.getElementById('statusSearchInput');
+    if (statusSearchInput) {
+        statusSearchInput.addEventListener('input', (event) => {
+            statusFilters.search = event.target.value.trim().toLowerCase();
+            renderStatusPage(allReports, currentMachineGroups);
+        });
+    }
+
+    const statusClearFiltersBtn = document.getElementById('statusClearFiltersBtn');
+    if (statusClearFiltersBtn) {
+        statusClearFiltersBtn.addEventListener('click', () => {
+            statusFilters.building = 'all';
+            statusFilters.state = 'all';
+            statusFilters.search = '';
+
+            if (statusBuildingFilter) statusBuildingFilter.value = 'all';
+            if (statusStateFilter) statusStateFilter.value = 'all';
+            if (statusSearchInput) statusSearchInput.value = '';
+
+            renderStatusPage(allReports, currentMachineGroups);
         });
     }
 
